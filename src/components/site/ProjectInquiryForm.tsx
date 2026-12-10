@@ -11,10 +11,8 @@ import { Check } from "./Icons";
    --------------------------------------------------------------------------
    Four steps: service → scope → brief → contact details.
 
-   Submits to the existing POST /api/contact route (reCAPTCHA + server-side
-   rate limiting + email to support@hirelyx.com). No new integration is
-   invented here: the same endpoint the previous form used, with the extra
-   fields appended to the message body and a honeypot field the API rejects.
+   The same-origin inquiry endpoint saves the lead through FastAPI and sends
+   a separate email notification to our support inbox.
 
    Accessibility:
      · each step is a labelled group with a heading the focus moves to
@@ -150,7 +148,7 @@ export default function ProjectInquiryForm({ preselect }: { preselect?: string }
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [confirmation, setConfirmation] = useState<{ notificationSent: boolean } | null>(null);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -170,7 +168,7 @@ export default function ProjectInquiryForm({ preselect }: { preselect?: string }
       return;
     }
     headingRef.current?.focus();
-  }, [step, sent]);
+  }, [step, confirmation]);
 
   const selected = SERVICES.find((item) => item.slug === service);
   const serviceLabel = selected?.name ?? (service === "other" ? "Not sure yet" : "");
@@ -284,26 +282,22 @@ export default function ProjectInquiryForm({ preselect }: { preselect?: string }
         captcha_token: captchaToken,
       };
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "https://hirelyx-backend.fastapicloud.dev"}/api/v1/leads`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
+      const response = await fetch("/api/contact/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
       const data = (await response.json().catch(() => ({}))) as {
-        id?: string;
-        status?: string;
-        message?: string;
-        detail?: string;
+        id?: string | number;
+        notificationSent?: boolean;
+        error?: string;
       };
       if (response.ok && data.id) {
-        setSent(true);
+        setConfirmation({ notificationSent: data.notificationSent === true });
       } else {
         setFormError(
-          data.detail ?? data.message ?? "Something went wrong sending your request. Please try again.",
+          data.error ?? "Something went wrong sending your request. Please try again.",
         );
       }
     } catch {
@@ -314,7 +308,7 @@ export default function ProjectInquiryForm({ preselect }: { preselect?: string }
   };
 
   /* ── Confirmation ─────────────────────────────────────────────────────── */
-  if (sent) {
+  if (confirmation) {
     return (
       <div className="hx-form">
         <div className="hx-form-done">
@@ -325,8 +319,9 @@ export default function ProjectInquiryForm({ preselect }: { preselect?: string }
             Request received, {name.trim().split(/\s+/)[0]}.
           </h3>
           <p>
-            It has gone straight to our inbox. You will normally hear back within 24–48 hours,
-            and the reply will come from a person who has read the whole brief.
+            {confirmation.notificationSent
+              ? "Your project brief was saved and our email provider accepted the notification. You will normally hear back within 24–48 hours."
+              : "Your project brief was saved, but we could not send our team an email notification. If it is urgent, email us at support@hirelyx.com."}
           </p>
 
           <dl className="hx-summary">

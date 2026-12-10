@@ -72,25 +72,33 @@ function buildHtml(data: EmailData): string {
   return emailLayout(content);
 }
 
-export async function sendEmail(to: string | null | undefined, subject: string, html: string): Promise<void> {
+export async function sendEmail(
+  to: string | null | undefined,
+  subject: string,
+  html: string,
+  options?: { replyTo?: string },
+): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM ?? "Hirelyx <onboarding@resend.dev>";
   if (!key || !to) {
     console.warn("[email] skipped:", !key ? "RESEND_API_KEY missing" : "no recipient");
-    return;
+    return false;
   }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to, subject, html }),
+      body: JSON.stringify({ from, to, subject, html, reply_to: options?.replyTo || undefined }),
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       console.error(`[email] Resend error ${res.status}:`, body);
     }
+    return res.ok;
   } catch (err) {
     console.error("[email] send failed:", err);
+    return false;
   }
 }
 

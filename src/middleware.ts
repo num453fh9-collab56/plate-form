@@ -29,7 +29,9 @@ export function middleware(request: NextRequest) {
     const origin = request.headers.get("origin");
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
-    if (request.method !== "GET" && origin && origin !== new URL(siteUrl).origin) {
+    const isSameOriginInquiry =
+      url.pathname === "/api/contact/inquiry" && origin === url.origin;
+    if (request.method !== "GET" && origin && origin !== new URL(siteUrl).origin && !isSameOriginInquiry) {
       if (!url.pathname.startsWith("/api/stripe/webhook")) {
         return new NextResponse("Forbidden", { status: 403 });
       }
