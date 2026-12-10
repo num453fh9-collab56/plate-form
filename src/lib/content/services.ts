@@ -198,16 +198,16 @@ export const SERVICES: Service[] = [
   {
     slug: "wordpress-development",
     name: "WordPress Development",
-    title: "WordPress Development Services",
-    metaTitle: "WordPress Development Services — Custom Themes, Speed & SEO",
+    title: "Custom WordPress Theme Development Services",
+    metaTitle: "WordPress Theme Development Services",
     metaDescription:
-      "Custom WordPress development from Hirelyx: hand-built themes, clean block editing, Core Web Vitals work, WooCommerce, secure hosting setup and technical SEO foundations.",
-    tagline: "WordPress built like software, not assembled from plugins.",
+      "Hirelyx builds custom WordPress themes with responsive templates, reusable Gutenberg blocks, and technical SEO. Get a quote for a new theme or redesign.",
+    tagline: "A custom theme that fits your brand and is easy for your team to edit.",
     summary:
-      "Custom themes, editor-friendly block patterns, measurable performance work and technical SEO foundations — WordPress sites your marketing team can actually run.",
+      "Custom WordPress themes with responsive templates, reusable Gutenberg block patterns, and technical SEO for new sites and redesigns.",
     intro: [
-      "A WordPress site is usually slow and fragile for the same reason: it was assembled. A page builder, a dozen plugins that each ship their own CSS, and a theme nobody can safely update. Every change becomes a risk.",
-      "We build WordPress the way we build applications. A purpose-made theme, native block patterns your editors understand, the smallest viable plugin set, and performance measured before and after rather than promised.",
+      "Our WordPress theme development services cover new websites and existing WordPress sites that need a redesign. We turn your design into responsive templates for the pages your business needs, such as your homepage, service pages, blog, or WooCommerce catalogue.",
+      "Your editors get reusable Gutenberg block patterns for everyday updates. For an existing site, we review content, plugins, and URLs before replacing the theme, then verify the new layouts on staging. Performance checks and technical SEO are part of the launch process.",
     ],
     glyph: "wordpress",
     problems: [
@@ -335,6 +335,10 @@ export const SERVICES: Service[] = [
       "WordPress tiers use the same price points as our other web builds. Fixed-scope quotes are confirmed in writing after discovery — nothing starts on an estimate alone.",
     faqs: [
       {
+        q: "Can you build a theme for an existing WordPress site?",
+        a: "Yes. We review your current templates, content, plugins, and URL structure on staging. We keep existing URLs where possible and prepare redirects for any that need to change.",
+      },
+      {
         q: "Do you use page builders like Elementor or Divi?",
         a: "Not for new builds. Page builders add significant front-end weight and lock your content into proprietary markup. We build block themes using the native editor, which keeps pages fast and keeps your content portable. If you already run a builder and want to keep it, we will work within it and say clearly what that costs in performance.",
       },
@@ -358,6 +362,7 @@ export const SERVICES: Service[] = [
     relatedWork: ["wordpress-ecommerce-build", "seo-content-engine"],
     relatedSolutions: ["digital-growth", "custom-software"],
     keywords: [
+      "wordpress theme development services",
       "wordpress development services",
       "custom wordpress theme development",
       "woocommerce development",
