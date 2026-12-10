@@ -1,8 +1,10 @@
+import { createHash } from "node:crypto";
 import { sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { SUPPORT_EMAIL } from "@/lib/seo";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 const backend = process.env.NEXT_PUBLIC_API_URL || "https://hirelyx-backend.fastapicloud.dev";
 const MAX_BODY_LENGTH = 32_768;
@@ -93,6 +95,7 @@ export async function POST(request: Request) {
   const html = `<h2>New Hirelyx project inquiry</h2><p>Lead ID: ${escapeHtml(String(id))}</p>${details.join("")}`;
   const notificationSent = await sendEmail(SUPPORT_EMAIL, "[Hirelyx Contact] New project inquiry", html, {
     replyTo: fieldText(payload.email).trim(),
+    idempotencyKey: "project-inquiry/" + createHash("sha256").update(String(id)).digest("hex"),
   });
   if (!notificationSent) console.error("[project-inquiry] Email notification failed for lead", id);
 

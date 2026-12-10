@@ -72,11 +72,23 @@ function buildHtml(data: EmailData): string {
   return emailLayout(content);
 }
 
+function resendRetryDelay(response: Response, attempt: number): number | null {
+  if (response.status !== 429 && response.status < 500) return null;
+
+  const retryAfter = response.headers.get("retry-after");
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    const delay = Number.isFinite(seconds) ? seconds * 1_000 : Date.parse(retryAfter) - Date.now();
+    if (Number.isFinite(delay)) return delay > 2_000 ? null : Math.max(0, delay);
+  }
+  return 350 * 2 ** attempt;
+}
+
 export async function sendEmail(
   to: string | null | undefined,
   subject: string,
   html: string,
-  options?: { replyTo?: string },
+  options?: { replyTo?: string; idempotencyKey?: string },
 ): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM ?? "Hirelyx <onboarding@resend.dev>";
@@ -84,22 +96,36 @@ export async function sendEmail(
     console.warn("[email] skipped:", !key ? "RESEND_API_KEY missing" : "no recipient");
     return false;
   }
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to, subject, html, reply_to: options?.replyTo || undefined }),
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      console.error(`[email] Resend error ${res.status}:`, body);
+
+  const headers = new Headers({ Authorization: `Bearer ${key}`, "Content-Type": "application/json" });
+  const idempotencyKey = options?.idempotencyKey;
+  if (idempotencyKey) headers.set("Idempotency-Key", idempotencyKey);
+
+  const body = JSON.stringify({ from, to, subject, html, reply_to: options?.replyTo || undefined });
+  const attempts = idempotencyKey ? 3 : 1;
+
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    let retryDelay: number | null;
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers,
+        body,
+        signal: AbortSignal.timeout(idempotencyKey ? 4_000 : 8_000),
+      });
+      if (response.ok) return true;
+
+      console.error("[email] Resend rejected send", { status: response.status, attempt: attempt + 1 });
+      retryDelay = resendRetryDelay(response, attempt);
+    } catch {
+      console.error("[email] Resend request failed", { attempt: attempt + 1 });
+      retryDelay = 350 * 2 ** attempt;
     }
-    return res.ok;
-  } catch (err) {
-    console.error("[email] send failed:", err);
-    return false;
+
+    if (retryDelay === null || attempt + 1 >= attempts) return false;
+    await new Promise<void>((resolve) => setTimeout(resolve, retryDelay));
   }
+  return false;
 }
 
 export async function sendTemplateEmail(to: string | null | undefined, data: EmailData): Promise<void> {
