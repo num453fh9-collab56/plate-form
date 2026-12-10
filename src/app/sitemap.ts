@@ -17,8 +17,6 @@ import { SITE_URL } from "@/lib/seo";
    search engines to ignore.
    ========================================================================== */
 
-const now = new Date();
-
 async function blogEntries(): Promise<MetadataRoute.Sitemap> {
   const posts = await listPosts();
 
@@ -32,41 +30,38 @@ async function blogEntries(): Promise<MetadataRoute.Sitemap> {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
-    { url: SITE_URL, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/services`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${SITE_URL}/solutions`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${SITE_URL}/expertise`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
-    { url: `${SITE_URL}/portfolio`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
-    { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/how-it-works`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITE_URL}/bookings`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/reviews`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
-    { url: `${SITE_URL}/help`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${SITE_URL}/faq`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${SITE_URL}/accessibility`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/services`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/solutions`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/expertise`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${SITE_URL}/portfolio`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/how-it-works`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_URL}/bookings`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/reviews`, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${SITE_URL}/help`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/faq`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/accessibility`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const servicePages: MetadataRoute.Sitemap = SERVICE_SLUGS.map((slug) => ({
     url: `${SITE_URL}/services/${slug}`,
-    lastModified: now,
     changeFrequency: "monthly" as const,
     priority: 0.9,
   }));
 
   const solutionPages: MetadataRoute.Sitemap = SOLUTION_SLUGS.map((slug) => ({
     url: `${SITE_URL}/solutions/${slug}`,
-    lastModified: now,
     changeFrequency: "monthly" as const,
     priority: 0.8,
   }));
 
   const expertisePages: MetadataRoute.Sitemap = EXPERTISE_SLUGS.map((slug) => ({
     url: `${SITE_URL}/expertise/${slug}`,
-    lastModified: now,
     changeFrequency: "monthly" as const,
     priority: 0.75,
   }));
@@ -74,7 +69,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const casePages: MetadataRoute.Sitemap = CASE_STUDIES.filter((study) => !study.placeholder).map(
     (study) => ({
       url: `${SITE_URL}/portfolio/${study.slug}`,
-      lastModified: now,
       changeFrequency: "yearly" as const,
       priority: 0.7,
     }),
