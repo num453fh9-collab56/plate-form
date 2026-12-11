@@ -26,16 +26,16 @@ export const SERVICES: Service[] = [
   {
     slug: "python-development",
     name: "Python Development",
-    title: "Python Development Services",
-    metaTitle: "Python Development Services — FastAPI, Pydantic & Pytest",
+    title: "FastAPI Development Services",
+    metaTitle: "FastAPI Development Services for Python APIs",
     metaDescription:
-      "Hirelyx builds production Python backends: FastAPI services, Pydantic-validated data contracts, Pytest coverage, and APIs that integrate cleanly with the rest of your stack.",
-    tagline: "Typed, tested Python backends that hold up in production.",
+      "Hirelyx builds FastAPI backends and Python APIs with Pydantic validation, Pytest coverage and OpenAPI docs. Get help with a new API or an existing service.",
+    tagline: "Build a new Python API or improve the FastAPI service you already run.",
     summary:
-      "FastAPI services, data-validation layers and automated test suites — Python backends built to be read, extended and trusted by whoever maintains them next.",
+      "FastAPI development for custom Python APIs, backend integrations and existing services, with validated data contracts, automated tests and deployment support.",
     intro: [
-      "Most Python problems we are asked to fix are not language problems. They are missing contracts: an endpoint that accepts whatever arrives, a background job nobody can reproduce locally, a test suite that passes because it asserts almost nothing.",
-      "We build Python the other way round. Request and response shapes are declared with Pydantic before a handler exists. Behaviour is pinned by Pytest before it ships. FastAPI gives us typed routing and generated OpenAPI documentation your frontend team can work against on day one.",
+      "Our FastAPI development services cover new Python backends and improvements to existing APIs. We build REST APIs for web apps and dashboards, connect third-party systems, and help teams bring Python scripts into a maintainable service.",
+      "We agree the API contract with your team, validate requests and responses with Pydantic, and document endpoints with OpenAPI. Pytest covers the workflows and error cases your users depend on. For an existing FastAPI codebase, we review routes, data models and tests before proposing changes.",
     ],
     glyph: "python",
     problems: [
@@ -161,6 +161,10 @@ export const SERVICES: Service[] = [
       },
     ],
     faqs: [
+      {
+        q: "Can you improve an existing FastAPI application?",
+        a: "Yes. We review the routes, Pydantic models, database access and test coverage first. Then we agree which endpoints or integrations need work and how to roll out changes safely.",
+      },
       {
         q: "Why FastAPI rather than Django or Flask?",
         a: "FastAPI is our default for API-first work because typing, validation and documentation come from the same source — the Pydantic models. We use Django when you need its admin, ORM and batteries-included conventions for a content-heavy or CRUD-heavy product, and Flask when you are extending something already built on it. The decision is made in discovery, with reasons written down.",
