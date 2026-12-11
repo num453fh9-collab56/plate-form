@@ -1,19 +1,13 @@
-"use client";
-
 import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
-import { useAuth } from "@/lib/auth";
-import { useUI } from "@/lib/ui";
+import FooterClientAccess from "./FooterClientAccess";
 import { CONTACT_DETAILS, FOOTER_NAV, LEGAL_NAV } from "@/lib/content/nav";
 import { ArrowRight, GitHub, Mail } from "./Icons";
 
 /* ==========================================================================
    HIRELYX · SITE FOOTER
    --------------------------------------------------------------------------
-   Client component because it hosts the language and currency selectors and
-   the client sign-in trigger. Those three moved here out of the header, which
-   is now navigation plus a single call to action. Every link resolves to a
-   real page.
+   The account link is the only part that needs client state.
 
    NOTE: the previous footer had a newsletter form that never submitted
    anywhere — it only switched to a "thanks" state locally. It has been
@@ -24,9 +18,6 @@ import { ArrowRight, GitHub, Mail } from "./Icons";
 const YEAR = new Date().getFullYear();
 
 export default function SiteFooter() {
-  const { user } = useAuth();
-  const { openAuth } = useUI();
-
   return (
     <footer className="hx-footer">
       <div className="hx-wrap">
@@ -85,7 +76,7 @@ export default function SiteFooter() {
               <ul>
                 {column.links.map((link) => (
                   <li key={link.href + link.label}>
-                    <Link href={link.href}>{link.label}</Link>
+                    <Link href={link.href} prefetch={false}>{link.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -102,13 +93,7 @@ export default function SiteFooter() {
                 {link.label}
               </Link>
             ))}
-            {user ? (
-              <Link href="/dashboard">Client dashboard</Link>
-            ) : (
-              <button type="button" className="hx-footer-signin" onClick={() => openAuth("login")}>
-                Client sign in
-              </button>
-            )}
+            <FooterClientAccess />
           </nav>
 
           <div className="hx-footer-social">

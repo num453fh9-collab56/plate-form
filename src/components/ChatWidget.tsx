@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/lib/auth";
 import { useUI } from "@/lib/ui";
+import ChatLaunchButton from "./ChatLaunchButton";
 import {
   getMyConversation,
   createConversation,
@@ -13,10 +14,10 @@ import {
   type ChatMessage,
 } from "@/lib/chat";
 
-export default function ChatWidget() {
+export default function ChatWidget({ initialOpen = false }: { initialOpen?: boolean }) {
   const { user, profile } = useAuth();
   const { openAuth } = useUI();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [conv, setConv] = useState<Conversation | null>(null);
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -105,14 +106,7 @@ export default function ChatWidget() {
 
   return (
     <>
-      {!open && (
-        <button className="chat-fab" onClick={() => setOpen(true)} aria-label="Open chat">
-          {hasNew && <span className="chat-fab-dot" />}
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-        </button>
-      )}
+      {!open && <ChatLaunchButton onClick={() => setOpen(true)} hasNew={hasNew} />}
 
       {open && (
         <div className="chat-panel">
@@ -185,11 +179,7 @@ export default function ChatWidget() {
       )}
 
       <style>{`
-        .chat-fab{position:fixed;bottom:1.5rem;right:1.5rem;width:56px;height:56px;border-radius:50%;background:var(--accent,#9a4e0f);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(13,42,46,.45);z-index:9999;transition:transform .2s,box-shadow .2s;animation:cfPulse 2s infinite}
-        .chat-fab:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(13,42,46,.6)}
-        @keyframes cfPulse{0%,100%{box-shadow:0 4px 20px rgba(0,102,204,.4)}50%{box-shadow:0 4px 28px rgba(0,102,204,.65)}}
-        .chat-fab-dot{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#ef4444;border:2px solid var(--bg);animation:cfDotPop .3s ease}
-        @keyframes cfDotPop{from{transform:scale(0)}to{transform:scale(1)}}
+
 
         .chat-panel{position:fixed;bottom:1.5rem;right:1.5rem;width:380px;height:540px;background:var(--surface);border:1px solid var(--border);border-radius:1rem;display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(0,0,0,.18);z-index:9999;animation:cpUp .3s ease;overflow:hidden}
         @keyframes cpUp{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -235,7 +225,7 @@ export default function ChatWidget() {
         .chat-dots span:nth-child(2){animation-delay:-.16s}
         @keyframes cdBounce{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
 
-        @media(max-width:500px){.chat-panel{width:calc(100vw - 1.5rem);height:calc(100dvh - 5rem);bottom:.75rem;right:.75rem}.chat-fab{bottom:1rem;right:1rem}}
+        @media(max-width:500px){.chat-panel{width:calc(100vw - 1.5rem);height:calc(100dvh - 5rem);bottom:.75rem;right:.75rem}}
       `}</style>
     </>
   );

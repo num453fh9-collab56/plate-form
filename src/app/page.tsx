@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { preload } from "react-dom";
 import Link from "next/link";
 import { SERVICES } from "@/lib/content/services";
 import { SOLUTIONS } from "@/lib/content/solutions";
@@ -76,20 +77,30 @@ const MARQUEE_TECH = [
   "Meta Ads",
 ];
 
+const HERO_POSTER = "/hero/hero-visual.webp";
+const MOBILE_POSTER = "/hero/hero-visual-mobile.webp";
+const MOBILE_POSTER_MEDIA = "(width <= 600px)";
+
 export default function HomePage() {
+  preload(MOBILE_POSTER, { as: "image", media: MOBILE_POSTER_MEDIA, fetchPriority: "high" });
+  preload(HERO_POSTER, { as: "image", media: "(width > 600px)", fetchPriority: "high" });
   return (
     <>
       {/* ── A · HERO ─────────────────────────────────────────────────────── */}
       <section className="hx-hero">
         <div className="hx-hero-bg" aria-hidden>
-          <Image
-            className="hx-hero-video"
-            src="/hero/hero-visual.webp"
-            alt=""
-            fill
-            unoptimized
-            preload
-          />
+          <picture>
+            <source media={MOBILE_POSTER_MEDIA} srcSet={MOBILE_POSTER} />
+            <Image
+              className="hx-hero-video"
+              src={HERO_POSTER}
+              alt=""
+              fill
+              unoptimized
+              loading="eager"
+              fetchPriority="high"
+            />
+          </picture>
           {HERO_VIDEO ? <DeferredHeroVideo src={HERO_VIDEO} /> : null}
           <span className="hx-hero-scrim" />
         </div>

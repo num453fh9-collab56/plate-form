@@ -12,7 +12,7 @@ import SiteFooter from "@/components/site/SiteFooter";
 import { RevealOnScroll } from "@/components/site/interactive";
 import Overlays from "@/components/Overlays";
 import ErrorReporter from "@/components/ErrorReporter";
-import ChatWidget from "@/components/ChatWidget";
+import ChatLauncher from "@/components/ChatLauncher";
 import ScrollToTop from "@/components/ScrollToTop";
 import CookieConsent from "@/components/CookieConsent";
 import PageTracker from "@/components/PageTracker";
@@ -99,7 +99,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <main id="main">{children}</main>
                   <SiteFooter />
                   <Overlays />
-                  <ChatWidget />
+                  <ChatLauncher />
                   <ScrollToTop />
                   <CookieConsent />
                   <PageTracker />
