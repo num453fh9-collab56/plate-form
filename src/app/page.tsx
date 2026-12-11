@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SERVICES } from "@/lib/content/services";
 import { SOLUTIONS } from "@/lib/content/solutions";
@@ -7,6 +8,7 @@ import { DELIVERY_PROCESS, WHY_HIRELYX } from "@/lib/content/process";
 import { TEAM_CERTIFICATIONS } from "@/lib/content/team";
 import Glyph from "@/components/site/Glyph";
 import TeamGrid from "@/components/site/TeamGrid";
+import { DeferredHeroVideo, ScrollVideo } from "@/components/site/HomeMedia";
 import {
   Btn,
   Chips,
@@ -26,11 +28,8 @@ import { HERO_VIDEO, SHOWREEL_VIDEO } from "@/lib/site-media";
 /* ==========================================================================
    HIRELYX · HOMEPAGE
    --------------------------------------------------------------------------
-   A server component: no client JavaScript other than the shared header,
-   footer and the scroll-reveal observer, so the whole page is prerendered
-   as markup. The two videos are plain muted/looping <video> elements, which
-   need no client component — the hero headline is still text, so the largest
-   contentful paint does not wait on the media.
+   The page content and hero poster are server-rendered. The video sources
+   are attached by small client components after load or near the viewport.
 
    Section order follows the agreed brief:
      A Hero · B Expertise overview · C Why Hirelyx · D Selected work
@@ -83,19 +82,15 @@ export default function HomePage() {
       {/* ── A · HERO ─────────────────────────────────────────────────────── */}
       <section className="hx-hero">
         <div className="hx-hero-bg" aria-hidden>
-          {HERO_VIDEO ? (
-            <video
-              className="hx-hero-video"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              poster="/hero/hero-visual.webp"
-            >
-              <source src={HERO_VIDEO} type="video/mp4" />
-            </video>
-          ) : null}
+          <Image
+            className="hx-hero-video"
+            src="/hero/hero-visual.webp"
+            alt=""
+            fill
+            unoptimized
+            fetchPriority="high"
+          />
+          {HERO_VIDEO ? <DeferredHeroVideo src={HERO_VIDEO} /> : null}
           <span className="hx-hero-scrim" />
         </div>
         <div className="hx-wrap">
@@ -313,11 +308,7 @@ export default function HomePage() {
       {SHOWREEL_VIDEO ? (
         <Section id="in-motion" tone="ink">
           <div className="hx-reel">
-            <div className="hx-reel-media">
-              <video autoPlay muted loop playsInline preload="none">
-                <source src={SHOWREEL_VIDEO} type="video/mp4" />
-              </video>
-            </div>
+            <ScrollVideo src={SHOWREEL_VIDEO} />
             <div className="hx-reel-copy">
               <p className="hx-kicker">Hirelyx in motion</p>
               <h2 className="hx-h2">The same team from the first call to the handover</h2>
