@@ -1,5 +1,7 @@
 "use client";
 
+import "./role-selector.css";
+
 import { useUI } from "@/lib/ui";
 
 export default function RoleSelector() {

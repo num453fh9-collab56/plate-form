@@ -1,5 +1,7 @@
 "use client";
 
+import "./buyer-onboarding.css";
+
 import { useUI } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
 import BrandMark from "./BrandMark";

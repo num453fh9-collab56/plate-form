@@ -1,5 +1,7 @@
 "use client";
 
+import "./landing.css";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useUI } from "@/lib/ui";

@@ -88,7 +88,7 @@ export default function HomePage() {
             alt=""
             fill
             unoptimized
-            fetchPriority="high"
+            preload
           />
           {HERO_VIDEO ? <DeferredHeroVideo src={HERO_VIDEO} /> : null}
           <span className="hx-hero-scrim" />
