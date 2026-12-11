@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Sora } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import "./hirelyx.css";
 import { UIProvider } from "@/lib/ui";
@@ -90,7 +89,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: JSON.stringify([websiteSchema(), organizationSchema()]),
           }}
         />
-        <Script src="https://accounts.google.com/gsi/client" strategy="lazyOnload" />
         <ErrorReporter />
         <I18nProvider>
           <CurrencyProvider>

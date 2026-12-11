@@ -256,6 +256,43 @@ function getGoogle(): GoogleGlobal | undefined {
   return (window as unknown as { google?: GoogleGlobal }).google;
 }
 
+let googleScriptPromise: Promise<GoogleIdApi> | undefined;
+
+function loadGoogleId(): Promise<GoogleIdApi> {
+  const existing = getGoogle()?.accounts?.id;
+  if (existing) return Promise.resolve(existing);
+
+  googleScriptPromise ??= new Promise<GoogleIdApi>((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+
+    function fail() {
+      window.clearTimeout(timeout);
+      script.remove();
+      reject(new Error("Google Sign-In could not be loaded."));
+    }
+
+    const timeout = window.setTimeout(fail, 15_000);
+    script.addEventListener("error", fail, { once: true });
+    script.addEventListener("load", () => {
+      const api = getGoogle()?.accounts?.id;
+      if (!api) {
+        fail();
+        return;
+      }
+      window.clearTimeout(timeout);
+      resolve(api);
+    }, { once: true });
+    document.head.append(script);
+  }).catch((error) => {
+    googleScriptPromise = undefined;
+    throw error;
+  });
+
+  return googleScriptPromise;
+}
+
 function decodeJwt(token: string): Record<string, unknown> | null {
   try {
     const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
@@ -307,7 +344,7 @@ interface AuthValue {
   configured: boolean;
   signOut: () => void;
   promptSignIn: () => void;
-  renderGoogleButton: (element: HTMLElement) => boolean;
+  renderGoogleButton: (element: HTMLElement) => Promise<boolean>;
   setGoogleSuccessHandler: (handler: (() => void) | null) => void;
   signUpWithEmail: (input: {
     name: string;
@@ -335,6 +372,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   /* Raw nonce for Google sign-in; Google receives its SHA-256 hash and
      Supabase checks the pair, so a stolen ID token cannot be replayed. */
   const rawNonceRef = useRef("");
+  const googleInitRef = useRef<Promise<GoogleIdApi> | null>(null);
   const { toast } = useUI();
 
   const account = useMemo(
@@ -487,41 +525,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyState, toast],
   );
 
-  useEffect(() => {
-    if (!GOOGLE_CONFIGURED) return;
-    let cancelled = false;
-    let attempts = 0;
-    const tryInit = () => {
-      if (cancelled) return;
-      const google = getGoogle();
-      if (google?.accounts.id) {
-        const raw = crypto.randomUUID() + crypto.randomUUID();
-        void crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)).then((buffer) => {
-          if (cancelled) return;
-          const hashed = Array.from(new Uint8Array(buffer))
-            .map((byte) => byte.toString(16).padStart(2, "0"))
-            .join("");
-          rawNonceRef.current = raw;
-          google.accounts.id.initialize({
-            client_id: CLIENT_ID,
-            callback: handleCredentialResponse,
-            auto_select: false,
-            cancel_on_tap_outside: true,
-            use_fedcm_for_prompt: true,
-            nonce: hashed,
-          });
-        });
-        return;
-      }
-      if (attempts < 75) {
-        attempts += 1;
-        setTimeout(tryInit, 200);
-      }
-    };
-    tryInit();
-    return () => {
-      cancelled = true;
-    };
+  const initializeGoogle = useCallback(() => {
+    if (!GOOGLE_CONFIGURED) return Promise.reject(new Error("Google Sign-In is not configured."));
+
+    googleInitRef.current ??= (async () => {
+      const google = await loadGoogleId();
+      const raw = crypto.randomUUID() + crypto.randomUUID();
+      const buffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      const nonce = Array.from(new Uint8Array(buffer))
+        .map((byte) => byte.toString(16).padStart(2, "0"))
+        .join("");
+
+      rawNonceRef.current = raw;
+      google.initialize({
+        client_id: CLIENT_ID,
+        callback: handleCredentialResponse,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        use_fedcm_for_prompt: true,
+        nonce,
+      });
+      return google;
+    })().catch((error) => {
+      googleInitRef.current = null;
+      throw error;
+    });
+
+    return googleInitRef.current;
   }, [handleCredentialResponse]);
 
   useEffect(() => {
@@ -659,16 +689,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [applyState]);
 
   const promptSignIn = useCallback(() => {
-    const google = getGoogle();
-    if (google?.accounts.id) google.accounts.id.prompt();
-  }, []);
+    void initializeGoogle().then((google) => google.prompt()).catch(() => {
+      toast("Google Sign-In is unavailable. Please try again.");
+    });
+  }, [initializeGoogle, toast]);
 
-  const renderGoogleButton = useCallback((element: HTMLElement) => {
-    const google = getGoogle();
-    if (!google?.accounts.id) return false;
+  const renderGoogleButton = useCallback(async (element: HTMLElement) => {
     try {
+      const google = await initializeGoogle();
+      if (!element.isConnected) return false;
+
+      element.replaceChildren();
       const width = Math.max(200, Math.min(400, Math.round(element.clientWidth || 360)));
-      google.accounts.id.renderButton(element, {
+      google.renderButton(element, {
         type: "standard",
         theme: "outline",
         size: "large",
@@ -681,7 +714,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       return false;
     }
-  }, []);
+  }, [initializeGoogle]);
 
   const setGoogleSuccessHandler = useCallback((handler: (() => void) | null) => {
     googleSuccessRef.current = handler;

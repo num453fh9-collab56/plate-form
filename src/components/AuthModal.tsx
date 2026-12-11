@@ -53,6 +53,8 @@ function AuthForm({ initialMode }: { initialMode: Mode }) {
   const [mfaError, setMfaError] = useState("");
   const nameRef = useRef<HTMLInputElement>(null);
   const googleHostRef = useRef<HTMLDivElement>(null);
+  const [googleStatus, setGoogleStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+  const showGoogle = configured && !otpStep && !mfaStep && !verifyEmail;
 
   useEffect(() => {
     document.body.classList.add("modal-open");
@@ -69,26 +71,17 @@ function AuthForm({ initialMode }: { initialMode: Mode }) {
   }, [closeAuth]);
 
   useEffect(() => {
-    if (!configured) return;
-    let cancelled = false;
-    let attempts = 0;
-    const tryRender = () => {
-      if (cancelled) return;
-      const host = googleHostRef.current;
-      if (host) {
-        host.replaceChildren();
-        if (renderGoogleButton(host)) return;
-      }
-      if (attempts < 25) {
-        attempts += 1;
-        window.setTimeout(tryRender, 200);
-      }
-    };
-    tryRender();
+    const host = googleHostRef.current;
+    if (!showGoogle || !host) return;
+
+    let active = true;
+    void renderGoogleButton(host).then((ready) => {
+      if (active) setGoogleStatus(ready ? "ready" : "unavailable");
+    });
     return () => {
-      cancelled = true;
+      active = false;
     };
-  }, [configured, renderGoogleButton]);
+  }, [showGoogle, renderGoogleButton]);
 
   useEffect(() => {
     setGoogleSuccessHandler(() => {
@@ -497,8 +490,8 @@ function AuthForm({ initialMode }: { initialMode: Mode }) {
             </button>
           </div>
 
-          {configured ? (
-            <div className="google-host" ref={googleHostRef} />
+          {configured && googleStatus !== "unavailable" ? (
+            <div className="google-host" ref={googleHostRef} aria-busy={googleStatus === "loading"} />
           ) : (
             <button
               type="button"
