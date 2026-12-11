@@ -96,7 +96,7 @@ export default function Hero() {
           <div className="hero-visual">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/hero/hero-visual.png"
+              src="/hero/hero-visual.webp"
               alt="Hirelyx professional services team"
               width={1190}
               height={657}

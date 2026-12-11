@@ -91,7 +91,7 @@ export default function HomePage() {
               loop
               playsInline
               preload="metadata"
-              poster="/hero/hero-visual.png"
+              poster="/hero/hero-visual.webp"
             >
               <source src={HERO_VIDEO} type="video/mp4" />
             </video>
