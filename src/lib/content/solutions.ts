@@ -70,17 +70,17 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "custom-software",
     name: "Custom Software",
-    title: "Custom Software Development",
-    metaTitle: "Custom Software Development — Internal Tools, APIs & Platforms",
+    title: "Custom Internal Tools Development",
+    metaTitle: "Custom Internal Tools Development Services",
     metaDescription:
-      "Custom software from Hirelyx: internal tools, dashboards, APIs and platforms built with Python, FastAPI, Next.js and PostgreSQL — owned by you, documented, and tested.",
-    tagline: "Built for how your business actually works.",
+      "Hirelyx builds custom internal tools, including admin dashboards, approval workflows and reporting apps that connect to the systems your team already uses.",
+    tagline: "Dashboards, admin panels and workflow apps built for your team.",
     summary:
-      "Internal tools, dashboards, APIs and platforms for the parts of your business no off-the-shelf product fits — typed, tested and delivered in your own repository.",
+      "We develop custom internal tools that replace manual spreadsheet work, connect existing systems and give your team one place to manage daily operations.",
     glyph: "software",
     problem: [
-      "There is usually one process at the centre of a business that no product on the market quite handles. So it runs on a spreadsheet with twelve tabs, a shared inbox, and one person who understands it.",
-      "That works until it does not: the spreadsheet corrupts, the person leaves, or the volume doubles. Custom software is worth building exactly there — and rarely anywhere else.",
+      "When approvals live in email and reporting relies on copied spreadsheet rows, it is easy to lose track of who owns the next step. A custom internal tool gives your team a shared view of each request, its status and what needs to happen next.",
+      "Hirelyx develops admin panels for managing records, dashboards that pull metrics from multiple systems, and workflow apps for approvals and handoffs. We start with one workflow your team uses often, then decide which data, permissions and integrations it needs.",
     ],
     approach: [
       {
@@ -111,6 +111,10 @@ export const SOLUTIONS: Solution[] = [
     tech: ["Python", "FastAPI", "Pydantic", "Pytest", "Next.js", "React", "TypeScript", "PostgreSQL", "Supabase", "Stripe", "Docker"],
     faqs: [
       {
+        q: "Can a custom internal tool connect to our existing systems?",
+        a: "Yes, where those systems provide the access needed. We review your databases and available APIs, agree which system owns each record, and test how data moves before launch.",
+      },
+      {
         q: "Should we buy something instead of building?",
         a: "Usually, yes — and we will tell you when. Building is worth it when the process is a genuine differentiator, when integration cost across several SaaS tools exceeds the build, or when your constraints are unusual enough that configuration never quite fits.",
       },
@@ -123,7 +127,7 @@ export const SOLUTIONS: Solution[] = [
         a: "You keep everything: repository, infrastructure, accounts, documentation and tests. There is no runtime dependency on Hirelyx, no proprietary layer, and no licence to renew.",
       },
     ],
-    keywords: ["custom software development", "internal tools development", "api development", "dashboard development"],
+    keywords: ["custom internal tools development", "custom software development", "internal tools development", "api development", "dashboard development"],
   },
   {
     slug: "ai-powered-workflows",
