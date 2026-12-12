@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/lib/auth";
 import { useUI } from "@/lib/ui";
@@ -126,7 +127,7 @@ export default function ChatWidget({ initialOpen = false }: { initialOpen?: bool
           <div className="chat-body">
             {!user ? (
               <div className="chat-prompt">
-                <div style={{ fontSize: "2.5rem" }}>💬</div>
+                <Image src="/gemi-welcome.webp" alt="" width={200} height={109} />
                 <h3>Chat with us</h3>
                 <p>Sign in to start a conversation with our team.</p>
                 <button className="btn-primary" onClick={() => { openAuth("login"); setOpen(false); }}>Sign In</button>
