@@ -12,8 +12,8 @@ import {
 } from "react";
 import { createExternalStore } from "./external-store";
 import { isAllowedCategory } from "./taxonomy";
-import { getSupabase } from "./supabase";
-import { fetchMyPortfolioProjects } from "./portfolio";
+import { hasStoredSupabaseSession, loadSupabase } from "./supabase-lazy";
+import { usePathname } from "next/navigation";
 import type { Account, AuthState, Profile, User } from "./types";
 import type { TranslationKey } from "./i18n";
 import { useUI } from "./ui";
@@ -363,6 +363,7 @@ interface AuthValue {
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const state = useSyncExternalStore(
     authStore.subscribe,
     authStore.getSnapshot,
@@ -402,12 +403,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const handleCredentialResponse = useCallback(
-    (response: GoogleCredentialResponse) => {
+    async (response: GoogleCredentialResponse) => {
       if (!response.credential) return;
       const claims = decodeJwt(response.credential);
       if (!claims) return;
 
-      const supabase = getSupabase();
+      const supabase = await loadSupabase();
       if (supabase) {
         // Exchange the Google ID token for a real Supabase session so the
         // user can actually post gigs, order and chat (RLS needs auth.uid()).
@@ -539,7 +540,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       rawNonceRef.current = raw;
       google.initialize({
         client_id: CLIENT_ID,
-        callback: handleCredentialResponse,
+        callback: (response) => {
+          void handleCredentialResponse(response).catch(() => toast("Google sign-in failed: please try again"));
+        },
         auto_select: false,
         cancel_on_tap_outside: true,
         use_fedcm_for_prompt: true,
@@ -552,138 +555,152 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return googleInitRef.current;
-  }, [handleCredentialResponse]);
+  }, [handleCredentialResponse, toast]);
 
+  const deferGuestHomeAuth = pathname === "/" && !state.sessionId;
   useEffect(() => {
-    const supabase = getSupabase();
-    if (!supabase) return;
     let cancelled = false;
-    supabase.auth.getSession().then(({ data }) => {
-      if (cancelled || !data.session) return;
-      const u = data.session.user;
-      const isGoogle = u.app_metadata?.provider === "google";
-      const emailConfirmed = !!u.email_confirmed_at;
-      if (!isGoogle && !emailConfirmed) return;
-      const current = authStore.getSnapshot();
-      let account = current.accounts.find((a) => a.id === u.id);
-      if (!account) {
-        account = makeAccount({
-          name: (u.user_metadata?.full_name as string) || u.email || "User",
-          email: u.email || "",
-          provider: isGoogle ? "google" : "email",
-          passwordHash: "",
-          profile: { fullName: (u.user_metadata?.full_name as string) || "" },
-        });
-        account = { ...account, id: u.id };
-        applyState({
-          ...current,
-          accounts: [...current.accounts, account],
-          sessionId: u.id,
-          updatedAt: Date.now(),
-        });
-      } else {
-        applyState({ ...current, sessionId: u.id, updatedAt: Date.now() });
-      }
-      void (async () => {
-        const [{ data }, projects] = await Promise.all([
-          supabase.from("profiles").select("*").eq("user_id", u.id).maybeSingle(),
-          fetchMyPortfolioProjects(u.id),
-        ]);
-        if (cancelled) return;
-        const current2 = authStore.getSnapshot();
-        const acc = current2.accounts.find((a) => a.id === u.id);
-        if (!acc) return;
-        const merged: Profile = {
-          ...acc.profile,
-          fullName: data?.full_name ?? acc.profile.fullName,
-          title: data?.title ?? acc.profile.title,
-          primaryCategory: data?.primary_category ?? acc.profile.primaryCategory,
-          bio: data?.bio ?? acc.profile.bio,
-          phone: data?.phone ?? acc.profile.phone,
-          country: data?.country ?? acc.profile.country,
-          languages: data?.languages ?? acc.profile.languages,
-          avatar: data?.avatar ?? acc.profile.avatar,
-          skills: data && Array.isArray(data.skills) ? data.skills : acc.profile.skills,
-          skillLevels:
-            data?.skill_levels && typeof data.skill_levels === "object"
-              ? data.skill_levels
-              : acc.profile.skillLevels,
-          experienceYears:
-            data?.experience_years != null
-              ? String(data.experience_years)
-              : acc.profile.experienceYears,
-          weeklyHours: data?.weekly_hours ?? acc.profile.weeklyHours,
-          responseTime: data?.response_time ?? acc.profile.responseTime,
-          socialLinks:
-            data?.social_links && typeof data.social_links === "object"
-              ? data.social_links
-              : acc.profile.socialLinks,
-          hourlyRate:
-            data?.hourly_rate != null ? String(data.hourly_rate) : acc.profile.hourlyRate,
-          availability: data?.availability ?? acc.profile.availability,
-          portfolio: data?.portfolio ?? acc.profile.portfolio,
-          introVideo: data?.intro_video ?? acc.profile.introVideo,
-          introVideoName: data?.intro_video_name ?? acc.profile.introVideoName,
-          portfolioProjects:
-            projects.length > 0 ? projects : acc.profile.portfolioProjects,
-          role: data?.role ?? acc.profile.role ?? null,
-          buyerProfile:
-            data?.buyer_profile && typeof data.buyer_profile === "object"
-              ? data.buyer_profile
-              : acc.profile.buyerProfile ?? EMPTY_PROFILE.buyerProfile,
-        };
-        applyState({
-          ...current2,
-          accounts: current2.accounts.map((a) =>
-            a.id === u.id ? { ...a, profile: merged } : a,
-          ),
-          updatedAt: Date.now(),
-        });
-      })();
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") {
-        const current = authStore.getSnapshot();
-        applyState({ ...current, sessionId: null, updatedAt: Date.now() });
-      } else if (session?.user) {
-        const u = session.user;
+    let unsubscribe: (() => void) | undefined;
+    let starting = false;
+    const start = async () => {
+      if (starting || cancelled) return;
+      if (deferGuestHomeAuth && !hasStoredSupabaseSession()) return;
+      starting = true;
+      const supabase = await loadSupabase();
+      if (!supabase || cancelled) return;
+      supabase.auth.getSession().then(({ data }) => {
+        if (cancelled || !data.session) return;
+        const u = data.session.user;
         const isGoogle = u.app_metadata?.provider === "google";
         const emailConfirmed = !!u.email_confirmed_at;
         if (!isGoogle && !emailConfirmed) return;
         const current = authStore.getSnapshot();
-        if (current.sessionId !== u.id) {
-          const exists = current.accounts.find((a) => a.id === u.id);
-          if (!exists) {
-            const account = makeAccount({
-              name: (u.user_metadata?.full_name as string) || u.email || "User",
-              email: u.email || "",
-              provider: isGoogle ? "google" : "email",
-              passwordHash: "",
-              profile: { fullName: (u.user_metadata?.full_name as string) || "" },
-            });
-            applyState({
-              ...current,
-              accounts: [...current.accounts, { ...account, id: u.id }],
-              sessionId: u.id,
-              updatedAt: Date.now(),
-            });
-          } else {
-            applyState({ ...current, sessionId: u.id, updatedAt: Date.now() });
+        let account = current.accounts.find((a) => a.id === u.id);
+        if (!account) {
+          account = makeAccount({
+            name: (u.user_metadata?.full_name as string) || u.email || "User",
+            email: u.email || "",
+            provider: isGoogle ? "google" : "email",
+            passwordHash: "",
+            profile: { fullName: (u.user_metadata?.full_name as string) || "" },
+          });
+          account = { ...account, id: u.id };
+          applyState({
+            ...current,
+            accounts: [...current.accounts, account],
+            sessionId: u.id,
+            updatedAt: Date.now(),
+          });
+        } else {
+          applyState({ ...current, sessionId: u.id, updatedAt: Date.now() });
+        }
+        void (async () => {
+          const [{ data }, projects] = await Promise.all([
+            supabase.from("profiles").select("*").eq("user_id", u.id).maybeSingle(),
+            import("./portfolio").then(({ fetchMyPortfolioProjects }) => fetchMyPortfolioProjects(u.id)),
+          ]);
+          if (cancelled) return;
+          const current2 = authStore.getSnapshot();
+          const acc = current2.accounts.find((a) => a.id === u.id);
+          if (!acc) return;
+          const merged: Profile = {
+            ...acc.profile,
+            fullName: data?.full_name ?? acc.profile.fullName,
+            title: data?.title ?? acc.profile.title,
+            primaryCategory: data?.primary_category ?? acc.profile.primaryCategory,
+            bio: data?.bio ?? acc.profile.bio,
+            phone: data?.phone ?? acc.profile.phone,
+            country: data?.country ?? acc.profile.country,
+            languages: data?.languages ?? acc.profile.languages,
+            avatar: data?.avatar ?? acc.profile.avatar,
+            skills: data && Array.isArray(data.skills) ? data.skills : acc.profile.skills,
+            skillLevels:
+              data?.skill_levels && typeof data.skill_levels === "object"
+                ? data.skill_levels
+                : acc.profile.skillLevels,
+            experienceYears:
+              data?.experience_years != null
+                ? String(data.experience_years)
+                : acc.profile.experienceYears,
+            weeklyHours: data?.weekly_hours ?? acc.profile.weeklyHours,
+            responseTime: data?.response_time ?? acc.profile.responseTime,
+            socialLinks:
+              data?.social_links && typeof data.social_links === "object"
+                ? data.social_links
+                : acc.profile.socialLinks,
+            hourlyRate:
+              data?.hourly_rate != null ? String(data.hourly_rate) : acc.profile.hourlyRate,
+            availability: data?.availability ?? acc.profile.availability,
+            portfolio: data?.portfolio ?? acc.profile.portfolio,
+            introVideo: data?.intro_video ?? acc.profile.introVideo,
+            introVideoName: data?.intro_video_name ?? acc.profile.introVideoName,
+            portfolioProjects:
+              projects.length > 0 ? projects : acc.profile.portfolioProjects,
+            role: data?.role ?? acc.profile.role ?? null,
+            buyerProfile:
+              data?.buyer_profile && typeof data.buyer_profile === "object"
+                ? data.buyer_profile
+                : acc.profile.buyerProfile ?? EMPTY_PROFILE.buyerProfile,
+          };
+          applyState({
+            ...current2,
+            accounts: current2.accounts.map((a) =>
+              a.id === u.id ? { ...a, profile: merged } : a,
+            ),
+            updatedAt: Date.now(),
+          });
+        })();
+      });
+      const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT") {
+          const current = authStore.getSnapshot();
+          applyState({ ...current, sessionId: null, updatedAt: Date.now() });
+        } else if (session?.user) {
+          const u = session.user;
+          const isGoogle = u.app_metadata?.provider === "google";
+          const emailConfirmed = !!u.email_confirmed_at;
+          if (!isGoogle && !emailConfirmed) return;
+          const current = authStore.getSnapshot();
+          if (current.sessionId !== u.id) {
+            const exists = current.accounts.find((a) => a.id === u.id);
+            if (!exists) {
+              const account = makeAccount({
+                name: (u.user_metadata?.full_name as string) || u.email || "User",
+                email: u.email || "",
+                provider: isGoogle ? "google" : "email",
+                passwordHash: "",
+                profile: { fullName: (u.user_metadata?.full_name as string) || "" },
+              });
+              applyState({
+                ...current,
+                accounts: [...current.accounts, { ...account, id: u.id }],
+                sessionId: u.id,
+                updatedAt: Date.now(),
+              });
+            } else {
+              applyState({ ...current, sessionId: u.id, updatedAt: Date.now() });
+            }
           }
         }
-      }
-    });
+      });
+      unsubscribe = () => listener.subscription.unsubscribe();
+    };
+    const bootstrap = () => {
+      void start().catch(() => { starting = false; });
+    };
+    bootstrap();
+    window.addEventListener("storage", bootstrap);
     return () => {
       cancelled = true;
-      listener.subscription.unsubscribe();
+      unsubscribe?.();
+      window.removeEventListener("storage", bootstrap);
     };
-  }, [applyState]);
+  }, [applyState, deferGuestHomeAuth]);
 
   const signOut = useCallback(() => {
     const google = getGoogle();
     if (google?.accounts.id) google.accounts.id.disableAutoSelect();
-    const supabase = getSupabase();
-    if (supabase) void supabase.auth.signOut();
+    void loadSupabase().then((supabase) => supabase?.auth.signOut()).catch(() => {});
     const current = authStore.getSnapshot();
     applyState({ ...current, sessionId: null, updatedAt: Date.now() });
   }, [applyState]);
@@ -723,7 +740,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUpWithEmail = useCallback<AuthValue["signUpWithEmail"]>(
     async ({ name, email, password }): Promise<AuthResult> => {
       const cleanEmail = normalizeEmail(email);
-      const supabase = getSupabase();
+      const supabase = await loadSupabase();
       if (supabase) {
         const siteOrigin =
           typeof window !== "undefined" ? window.location.origin : "";
@@ -795,7 +812,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithEmail = useCallback<AuthValue["signInWithEmail"]>(
     async ({ email, password }): Promise<AuthResult> => {
       const cleanEmail = normalizeEmail(email);
-      const supabase = getSupabase();
+      const supabase = await loadSupabase();
       if (supabase) {
         const { data, error } = await supabase.auth.signInWithPassword({
           email: cleanEmail,
@@ -858,7 +875,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const changePassword = useCallback<AuthValue["changePassword"]>(
     async ({ current, next }): Promise<AuthResult> => {
-      const supabase = getSupabase();
+      const supabase = await loadSupabase();
       if (supabase) {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email:
@@ -898,7 +915,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const verifyMfa = useCallback<AuthValue["verifyMfa"]>(
     async (code, factorId): Promise<AuthResult> => {
-      const supabase = getSupabase();
+      const supabase = await loadSupabase();
       if (!supabase) return { ok: false, error: "auth.errWrongPassword" };
       const { data: challenge, error: cErr } = await supabase.auth.mfa.challenge({ factorId });
       if (cErr || !challenge) return { ok: false, error: "auth.errWrongPassword" };
@@ -936,7 +953,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const enrollMfa = useCallback<AuthValue["enrollMfa"]>(async () => {
-    const supabase = getSupabase();
+    const supabase = await loadSupabase();
     if (!supabase) return null;
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: "totp",
@@ -951,14 +968,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const unenrollMfa = useCallback<AuthValue["unenrollMfa"]>(async (factorId) => {
-    const supabase = getSupabase();
+    const supabase = await loadSupabase();
     if (!supabase) return false;
     const { error } = await supabase.auth.mfa.unenroll({ factorId });
     return !error;
   }, []);
 
   const mfaFactors = useCallback<AuthValue["mfaFactors"]>(async () => {
-    const supabase = getSupabase();
+    const supabase = await loadSupabase();
     if (!supabase) return [];
     const { data, error } = await supabase.auth.mfa.listFactors();
     if (error || !data) return [];
@@ -987,63 +1004,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const next = { ...current, accounts: nextAccounts, updatedAt: Date.now() };
       authStore.set(next);
       persistState(next);
-        const supabase = getSupabase();
-        if (supabase && id) {
-          const patched = nextAccounts.find((item) => item.id === id)?.profile;
-        if (patched) {
-          const upsert = supabase.from("profiles").upsert(
-            {
-              user_id: id,
-              full_name: patched.fullName,
-              title: patched.title,
-              primary_category: patched.primaryCategory,
-              bio: patched.bio,
-              phone: patched.phone,
-              country: patched.country,
-              languages: patched.languages,
-              avatar: patched.avatar,
-              skills: patched.skills,
-              hourly_rate: Number(patched.hourlyRate) || null,
-              availability: patched.availability,
-              portfolio: patched.portfolio,
-              intro_video: patched.introVideo,
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: "user_id" },
-            );
-          /* Skill-step columns come from migration 0007. Sent as a follow-up
-             call (after the row exists) so a database without that migration
-             still saves every core field above — this one just fails quietly. */
-          void upsert.then(async () => {
-            await supabase
-              .from("profiles")
-              .update({
-                skill_levels: patched.skillLevels,
-                experience_years: Number(patched.experienceYears) || null,
-                weekly_hours: patched.weeklyHours || null,
-                response_time: patched.responseTime || null,
-              })
-              .eq("user_id", id);
-            /* Migration 0008 — its own call so 0007 fields save without it. */
-            await supabase
-              .from("profiles")
-              .update({ social_links: patched.socialLinks })
-              .eq("user_id", id);
-            /* Migration 0021 — role and buyer profile. */
-            await supabase
-              .from("profiles")
-              .update({
-                role: patched.role || null,
-                buyer_profile: patched.buyerProfile ?? {},
-              })
-              .eq("user_id", id);
-          });
-          }
-        }
-        return true;
-      },
-      [],
-    );
+      void loadSupabase().then((supabase) => {
+        const patched = nextAccounts.find((item) => item.id === id)?.profile;
+        if (!supabase || !patched) return;
+        const upsert = supabase.from("profiles").upsert(
+          {
+            user_id: id,
+            full_name: patched.fullName,
+            title: patched.title,
+            primary_category: patched.primaryCategory,
+            bio: patched.bio,
+            phone: patched.phone,
+            country: patched.country,
+            languages: patched.languages,
+            avatar: patched.avatar,
+            skills: patched.skills,
+            hourly_rate: Number(patched.hourlyRate) || null,
+            availability: patched.availability,
+            portfolio: patched.portfolio,
+            intro_video: patched.introVideo,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id" },
+        );
+        /* Skill-step columns come from migration 0007. Sent as a follow-up
+           call (after the row exists) so a database without that migration
+           still saves every core field above — this one just fails quietly. */
+        void upsert.then(async () => {
+          await supabase
+            .from("profiles")
+            .update({
+              skill_levels: patched.skillLevels,
+              experience_years: Number(patched.experienceYears) || null,
+              weekly_hours: patched.weeklyHours || null,
+              response_time: patched.responseTime || null,
+            })
+            .eq("user_id", id);
+          /* Migration 0008 — its own call so 0007 fields save without it. */
+          await supabase
+            .from("profiles")
+            .update({ social_links: patched.socialLinks })
+            .eq("user_id", id);
+          /* Migration 0021 — role and buyer profile. */
+          await supabase
+            .from("profiles")
+            .update({
+              role: patched.role || null,
+              buyer_profile: patched.buyerProfile ?? {},
+            })
+            .eq("user_id", id);
+        });
+      }).catch(() => {});
+      return true;
+    },
+    [],
+  );
 
   const value = useMemo<AuthValue>(
     () => ({

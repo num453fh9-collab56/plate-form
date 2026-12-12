@@ -23,7 +23,7 @@ export default function SiteFooter() {
       <div className="hx-wrap">
         <div className="hx-footer-top">
           <div className="hx-footer-pitch">
-            <Link href="/" className="hx-logo" aria-label="Hirelyx — home" style={{ marginBottom: "1.4rem" }}>
+            <Link prefetch={false} href="/" className="hx-logo" aria-label="Hirelyx — home" style={{ marginBottom: "1.4rem" }}>
               <span className="hx-logo-mark" aria-hidden>
                 <BrandMark />
               </span>
@@ -37,11 +37,11 @@ export default function SiteFooter() {
               quote, and a straight answer about whether we are the right team for it.
             </p>
             <div className="hx-actions">
-              <Link className="hx-btn hx-btn-light" href="/contact">
+              <Link prefetch={false} className="hx-btn hx-btn-light" href="/contact">
                 Get a proposal
                 <ArrowRight size={15} className="hx-btn-arrow" />
               </Link>
-              <Link className="hx-btn hx-btn-outline-light" href={CONTACT_DETAILS.consultation}>
+              <Link prefetch={false} className="hx-btn hx-btn-outline-light" href={CONTACT_DETAILS.consultation}>
                 Book a consultation
               </Link>
             </div>
@@ -89,7 +89,7 @@ export default function SiteFooter() {
 
           <nav aria-label="Legal">
             {LEGAL_NAV.map((link) => (
-              <Link key={link.href} href={link.href}>
+              <Link prefetch={false} key={link.href} href={link.href}>
                 {link.label}
               </Link>
             ))}

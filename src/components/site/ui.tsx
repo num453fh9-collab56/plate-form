@@ -124,7 +124,7 @@ export function Btn({
     );
   }
   return (
-    <Link className={classes} href={href}>
+    <Link prefetch={false} className={classes} href={href}>
       {inner}
     </Link>
   );
@@ -132,7 +132,7 @@ export function Btn({
 
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link className="hx-link" href={href}>
+    <Link prefetch={false} className="hx-link" href={href}>
       {children}
       <ArrowRight size={15} />
     </Link>
@@ -154,7 +154,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
           const last = i === items.length - 1;
           return (
             <li key={`${item.label}-${i}`} {...(last ? { "aria-current": "page" as const } : {})}>
-              {item.href && !last ? <Link href={item.href}>{item.label}</Link> : <span>{item.label}</span>}
+              {item.href && !last ? <Link prefetch={false} href={item.href}>{item.label}</Link> : <span>{item.label}</span>}
               {!last ? (
                 <span className="hx-crumbs-sep" aria-hidden>
                   /
@@ -278,7 +278,7 @@ export function Tiers({ tiers, ctaHref = "/contact" }: { tiers: readonly Tier[];
 
 export function WorkCard({ study }: { study: CaseStudy }) {
   return (
-    <Link href={`/portfolio/${study.slug}`} className="hx-work-card">
+    <Link prefetch={false} href={`/portfolio/${study.slug}`} className="hx-work-card">
       <div className="hx-work-media">
         {study.image ? (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -363,7 +363,7 @@ export function LinkRows({
   return (
     <div className="hx-rows">
       {items.map((item, i) => (
-        <Link key={item.href + item.title} href={item.href} className="hx-row">
+        <Link prefetch={false} key={item.href + item.title} href={item.href} className="hx-row">
           <span className="hx-num">{String(i + 1).padStart(2, "0")}</span>
           <h3>{item.title}</h3>
           <p>{item.desc}</p>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ANALYTICS_CHOICE_EVENT, ANALYTICS_CHOICE_KEY, ANALYTICS_VISITOR_KEY } from "@/lib/analytics";
+import { ANALYTICS_CHOICE_EVENT, ANALYTICS_CHOICE_KEY, ANALYTICS_VISITOR_KEY } from "@/lib/analytics-consent";
 
 const OPEN_PREFERENCES = "hirelyx:open-cookie-preferences";
 
@@ -37,7 +37,7 @@ export default function CookieConsent() {
     <div className="cc-bar">
       <p>
         We use browser storage for sign-in and preferences. Optional analytics helps us understand public page traffic.
-        See our <Link href="/privacy">Privacy Policy</Link>.
+        See our <Link prefetch={false} href="/privacy">Privacy Policy</Link>.
       </p>
       <div className="cc-actions">
         <button type="button" className="btn-outline cc-btn" onClick={() => choose("deny")}>Essential only</button>

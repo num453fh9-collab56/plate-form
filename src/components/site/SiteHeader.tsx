@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { PRIMARY_NAV } from "@/lib/content/nav";
 import type { NavItem } from "@/lib/content/nav";
 import BrandMark from "@/components/BrandMark";
-import AccountMenu from "@/components/AccountMenu";
-import NotificationBell from "@/components/NotificationBell";
 import { ArrowRight, ChevronDown } from "./Icons";
+
+const AccountMenu = dynamic(() => import("@/components/AccountMenu"), { ssr: false });
+const NotificationBell = dynamic(() => import("@/components/NotificationBell"), { ssr: false });
 
 /* ==========================================================================
    HIRELYX · SITE HEADER
@@ -30,7 +32,7 @@ const HOVER_CLOSE_DELAY = 140;
 
 function Logo({ onClick }: { onClick?: () => void }) {
   return (
-    <Link href="/" className="hx-logo" aria-label="Hirelyx — home" onClick={onClick}>
+    <Link prefetch={false} href="/" className="hx-logo" aria-label="Hirelyx — home" onClick={onClick}>
       <span className="hx-logo-mark" aria-hidden>
         <BrandMark />
       </span>
@@ -53,7 +55,7 @@ function MegaPanel({ item, id }: { item: NavItem; id: string }) {
                 <ul className="hx-mega-list">
                   {group.links.map((link) => (
                     <li key={link.href + link.label}>
-                      <Link className="hx-mega-link" href={link.href}>
+                      <Link prefetch={false} className="hx-mega-link" href={link.href}>
                         <b>{link.label}</b>
                         {link.hint ? <span>{link.hint}</span> : null}
                       </Link>
@@ -69,7 +71,7 @@ function MegaPanel({ item, id }: { item: NavItem; id: string }) {
               <p className="hx-kicker">{item.feature.kicker}</p>
               <h3>{item.feature.title}</h3>
               <p>{item.feature.body}</p>
-              <Link className="hx-btn hx-btn-light hx-btn-sm" href={item.feature.cta.href}>
+              <Link prefetch={false} className="hx-btn hx-btn-light hx-btn-sm" href={item.feature.cta.href}>
                 {item.feature.cta.label}
                 <ArrowRight size={15} className="hx-btn-arrow" />
               </Link>
@@ -94,7 +96,7 @@ function MobileGroup({
   if (!item.groups) {
     return (
       <div className="hx-drawer-group">
-        <Link className="hx-drawer-top" href={item.href} onClick={onNavigate}>
+        <Link prefetch={false} className="hx-drawer-top" href={item.href} onClick={onNavigate}>
           {item.label}
         </Link>
       </div>
@@ -119,7 +121,7 @@ function MobileGroup({
             <h3>Overview</h3>
             <ul>
               <li>
-                <Link href={item.href} onClick={onNavigate}>
+                <Link prefetch={false} href={item.href} onClick={onNavigate}>
                   All {item.label.toLowerCase()}
                 </Link>
               </li>
@@ -131,7 +133,7 @@ function MobileGroup({
               <ul>
                 {group.links.map((link) => (
                   <li key={link.href + link.label}>
-                    <Link href={link.href} onClick={onNavigate}>
+                    <Link prefetch={false} href={link.href} onClick={onNavigate}>
                       {link.label}
                     </Link>
                   </li>
@@ -241,7 +243,7 @@ export default function SiteHeader() {
               if (!item.groups) {
                 return (
                   <div className="hx-nav-item" key={item.id}>
-                    <Link
+                    <Link prefetch={false}
                       className="hx-nav-trigger"
                       href={item.href}
                       data-active={isActive(item) ? "true" : undefined}
@@ -281,13 +283,13 @@ export default function SiteHeader() {
             {user ? (
               <>
                 <NotificationBell />
-                <Link className="hx-btn hx-btn-secondary hx-btn-sm" href="/dashboard">
+                <Link prefetch={false} className="hx-btn hx-btn-secondary hx-btn-sm" href="/dashboard">
                   Dashboard
                 </Link>
                 <AccountMenu />
               </>
             ) : null}
-            <Link className="hx-btn hx-btn-sm" href="/contact">
+            <Link prefetch={false} className="hx-btn hx-btn-sm" href="/contact">
               Start a Project
               <ArrowRight size={15} className="hx-btn-arrow" />
             </Link>
@@ -317,12 +319,12 @@ export default function SiteHeader() {
           ))}
 
           <div className="hx-drawer-foot">
-            <Link className="hx-btn" href="/contact" onClick={closeAll}>
+            <Link prefetch={false} className="hx-btn" href="/contact" onClick={closeAll}>
               Start a Project
               <ArrowRight size={15} className="hx-btn-arrow" />
             </Link>
             {user ? (
-              <Link className="hx-btn hx-btn-secondary" href="/dashboard" onClick={closeAll}>
+              <Link prefetch={false} className="hx-btn hx-btn-secondary" href="/dashboard" onClick={closeAll}>
                 Go to dashboard
               </Link>
             ) : null}

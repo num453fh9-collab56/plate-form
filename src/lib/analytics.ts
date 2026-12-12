@@ -2,9 +2,7 @@
 
 import { getSupabase } from "./supabase";
 
-export const ANALYTICS_CHOICE_KEY = "hirelyx-analytics-consent";
-export const ANALYTICS_CHOICE_EVENT = "hirelyx:analytics-consent";
-export const ANALYTICS_VISITOR_KEY = "wv_visitor_id";
+import { ANALYTICS_VISITOR_KEY } from "./analytics-consent";
 const HEARTBEAT_MS = 30_000;
 
 function getVisitorId(): string {

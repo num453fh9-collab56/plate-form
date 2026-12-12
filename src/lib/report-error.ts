@@ -1,6 +1,6 @@
 "use client";
 
-import { getSupabase } from "./supabase";
+import { hasStoredSupabaseSession, loadSupabase } from "./supabase-lazy";
 
 /* Browser-side error reporter → POST /api/log-error. Deduplicates repeats and
    caps volume per page load so a render loop cannot flood the log. */
@@ -22,7 +22,7 @@ export async function reportError(
   sent += 1;
 
   try {
-    const supabase = getSupabase();
+    const supabase = hasStoredSupabaseSession() ? await loadSupabase() : null;
     const token = supabase ? (await supabase.auth.getSession()).data.session?.access_token : undefined;
     await fetch("/api/log-error", {
       method: "POST",

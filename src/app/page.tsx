@@ -78,7 +78,7 @@ const MARQUEE_TECH = [
 ];
 
 const HERO_POSTER = "/hero/hero-visual.webp";
-const MOBILE_POSTER = "/hero/hero-visual-mobile.webp";
+const MOBILE_POSTER = "/hero/hero-poster-mobile.webp";
 const MOBILE_POSTER_MEDIA = "(width <= 600px)";
 
 export default function HomePage() {
@@ -158,7 +158,7 @@ export default function HomePage() {
 
         <div className="hx-grid hx-grid-3">
           {SERVICES.map((service) => (
-            <Link
+            <Link prefetch={false}
               key={service.slug}
               href={`/services/${service.slug}`}
               className="hx-card hx-card-link hx-card-hover hx-reveal"

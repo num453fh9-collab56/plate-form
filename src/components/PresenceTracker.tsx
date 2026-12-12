@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
-import { getSupabase } from "@/lib/supabase";
+import { loadSupabase } from "@/lib/supabase-lazy";
 
 export default function PresenceTracker() {
   const { user } = useAuth();
@@ -11,7 +11,7 @@ export default function PresenceTracker() {
     if (!user?.sub) return;
 
     const ping = async () => {
-      const supabase = getSupabase();
+      const supabase = await loadSupabase();
       if (!supabase) return;
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;

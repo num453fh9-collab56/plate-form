@@ -10,7 +10,7 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import { useAuth } from "./auth";
-import { getSupabase } from "./supabase";
+import { loadSupabase } from "./supabase-lazy";
 
 export interface Conversation {
   id: string;
@@ -135,7 +135,7 @@ interface MessagingValue {
 }
 
 async function loadConversations(userId: string): Promise<Conversation[]> {
-  const supabase = getSupabase();
+  const supabase = await loadSupabase();
   if (!supabase) return [];
   const { data } = await supabase
     .from("conversations")
@@ -209,77 +209,84 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
 
   /* load messages + offers whenever the active conversation changes */
   useEffect(() => {
-    const supabase = getSupabase();
-    if (!supabase || !activeId) return;
+    if (!activeId) return;
     let cancelled = false;
-    void Promise.all([
-      supabase
-        .from("messages")
-        .select("*")
-        .eq("conversation_id", activeId)
-        .order("created_at", { ascending: true }),
-      supabase.from("offers").select("*").eq("conversation_id", activeId),
-    ]).then(([{ data }, { data: offerRows }]) => {
-      if (cancelled) return;
-      setMessages(((data ?? []) as MessageRow[]).map(rowToMessage));
-      setOffers(
-        Object.fromEntries(((offerRows ?? []) as OfferRow[]).map((row) => [row.id, rowToOffer(row)])),
-      );
-    });
+    let unsubscribe: (() => void) | undefined;
+    void loadSupabase().then((supabase) => {
+      if (!supabase || cancelled) return;
+      void Promise.all([
+        supabase
+          .from("messages")
+          .select("*")
+          .eq("conversation_id", activeId)
+          .order("created_at", { ascending: true }),
+        supabase.from("offers").select("*").eq("conversation_id", activeId),
+      ]).then(([{ data }, { data: offerRows }]) => {
+        if (cancelled) return;
+        setMessages(((data ?? []) as MessageRow[]).map(rowToMessage));
+        setOffers(
+          Object.fromEntries(((offerRows ?? []) as OfferRow[]).map((row) => [row.id, rowToOffer(row)])),
+        );
+      });
 
-    const channel = supabase
-      .channel(`messages-${activeId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "messages",
-          filter: `conversation_id=eq.${activeId}`,
-        },
-        (payload) => {
-          const message = rowToMessage(payload.new as MessageRow);
-          setMessages((current) =>
-            current.some((m) => m.id === message.id) ? current : [...current, message],
-          );
-          if (message.kind === "offer" && message.meta.offer_id) {
-            void supabase
-              .from("offers")
-              .select("*")
-              .eq("id", message.meta.offer_id)
-              .maybeSingle()
-              .then(({ data: row }) => {
-                if (row) setOffers((cur) => ({ ...cur, [row.id]: rowToOffer(row as OfferRow) }));
-              });
-          }
-        },
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "offers",
-          filter: `conversation_id=eq.${activeId}`,
-        },
-        (payload) => {
-          const offer = rowToOffer(payload.new as OfferRow);
-          setOffers((cur) => ({ ...cur, [offer.id]: offer }));
-        },
-      )
-      .subscribe();
+      const channel = supabase
+        .channel(`messages-${activeId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "messages",
+            filter: `conversation_id=eq.${activeId}`,
+          },
+          (payload) => {
+            const message = rowToMessage(payload.new as MessageRow);
+            setMessages((current) =>
+              current.some((m) => m.id === message.id) ? current : [...current, message],
+            );
+            if (message.kind === "offer" && message.meta.offer_id) {
+              void supabase
+                .from("offers")
+                .select("*")
+                .eq("id", message.meta.offer_id)
+                .maybeSingle()
+                .then(({ data: row }) => {
+                  if (row) setOffers((cur) => ({ ...cur, [row.id]: rowToOffer(row as OfferRow) }));
+                });
+            }
+          },
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "offers",
+            filter: `conversation_id=eq.${activeId}`,
+          },
+          (payload) => {
+            const offer = rowToOffer(payload.new as OfferRow);
+            setOffers((cur) => ({ ...cur, [offer.id]: offer }));
+          },
+        )
+        .subscribe();
 
+      unsubscribe = () => { void supabase.removeChannel(channel); };
+    }).catch(() => {});
     return () => {
       cancelled = true;
-      void supabase.removeChannel(channel);
+      unsubscribe?.();
     };
   }, [activeId]);
 
   /* keep the conversation list fresh */
   useEffect(() => {
-    const supabase = getSupabase();
-    if (!supabase || !userId) return;
-    const channel = supabase
+    if (!userId) return;
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+    void loadSupabase().then((supabase) => {
+      if (!supabase || cancelled) return;
+      const channel = supabase
       .channel("conversations-live")
       .on(
         "postgres_changes",
@@ -289,14 +296,17 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         },
       )
       .subscribe();
+      unsubscribe = () => { void supabase.removeChannel(channel); };
+    }).catch(() => {});
     return () => {
-      void supabase.removeChannel(channel);
+      cancelled = true;
+      unsubscribe?.();
     };
   }, [userId, refresh]);
 
   const send = useCallback(
     async (body: string): Promise<boolean> => {
-      const supabase = getSupabase();
+      const supabase = await loadSupabase();
       const text = body.trim();
       if (!supabase || !userId || !activeId || !text) return false;
       const { error } = await supabase
@@ -313,7 +323,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
   );
 
   const sendCall = useCallback(async (): Promise<string | null> => {
-    const supabase = getSupabase();
+    const supabase = await loadSupabase();
     if (!supabase || !userId || !activeId) return null;
     // Jitsi Meet: free, no account needed; the random room name is the secret.
     const room = `Hirelyx-${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
@@ -343,7 +353,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       sellerId: string;
       sellerName?: string;
     }): Promise<string | null> => {
-      const supabase = getSupabase();
+      const supabase = await loadSupabase();
       if (!supabase || !userId || userId === sellerId) return null;
       setStarting(true);
       try {
