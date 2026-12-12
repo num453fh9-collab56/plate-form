@@ -4,9 +4,8 @@ import { Inter, Sora } from "next/font/google";
 import "./globals.css";
 import "./hirelyx.css";
 import { UIProvider } from "@/lib/ui";
-import { I18nProvider } from "@/lib/i18n";
+import { I18nProvider } from "@/lib/i18n-provider";
 import { AuthProvider } from "@/lib/auth";
-import { MessagingProvider } from "@/lib/messaging";
 import { CurrencyProvider } from "@/lib/currency";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -95,20 +94,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <CurrencyProvider>
             <UIProvider>
               <AuthProvider>
-                <MessagingProvider>
-                  <SiteHeader />
-                  <main id="main">{children}</main>
-                  <Suspense fallback={null}>
-                    <SiteFooter />
-                  </Suspense>
-                  <Overlays />
-                  <ChatLauncher />
-                  <ScrollToTop />
-                  <CookieConsent />
-                  <PageTracker />
-                  <PresenceTracker />
-                  <RevealOnScroll />
-                </MessagingProvider>
+                <SiteHeader />
+                <main id="main">{children}</main>
+                <Suspense fallback={null}>
+                  <SiteFooter />
+                </Suspense>
+                <Overlays />
+                <ChatLauncher />
+                <ScrollToTop />
+                <CookieConsent />
+                <PageTracker />
+                <PresenceTracker />
+                <RevealOnScroll />
               </AuthProvider>
             </UIProvider>
           </CurrencyProvider>

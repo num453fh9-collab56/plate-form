@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { useUI } from "@/lib/ui";
-import { useMessaging } from "@/lib/messaging";
+import { MessagingProvider, useMessaging } from "@/lib/messaging";
 import type { ChatMessage, Offer } from "@/lib/messaging";
 import { useCurrency } from "@/lib/currency";
 import { getSupabase } from "@/lib/supabase";
@@ -25,7 +25,12 @@ async function offerAction(body: Record<string, unknown>): Promise<string | null
 }
 
 export default function MessagesModal() {
-  const { isMessagesOpen, closeMessages, openAuth, toast } = useUI();
+  const { isMessagesOpen } = useUI();
+  return <MessagingProvider>{isMessagesOpen ? <MessagesDialog /> : null}</MessagingProvider>;
+}
+
+function MessagesDialog() {
+  const { closeMessages, openAuth, toast } = useUI();
   const { user } = useAuth();
   const { conversations, activeId, setActiveId, messages, offers, loading, send, sendCall } = useMessaging();
   const [text, setText] = useState("");
@@ -36,8 +41,6 @@ export default function MessagesModal() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
-
-  if (!isMessagesOpen) return null;
 
   const activeConversationId = activeId ?? conversations[0]?.id ?? null;
   const active = conversations.find((item) => item.id === activeConversationId) ?? null;

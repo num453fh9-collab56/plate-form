@@ -1,30 +1,10 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import type { ReactNode } from "react";
-import { createExternalStore } from "./external-store";
+import { useCallback, useMemo } from "react";
+import { useLanguagePreferences } from "./i18n-provider";
 
-export interface Language {
-  code: string;
-  label: string;
-  native: string;
-  dir: "ltr" | "rtl";
-}
-
-export const LANGUAGES = [
-  { code: "EN", label: "English", native: "English", dir: "ltr" },
-  { code: "ZH", label: "Chinese", native: "中文", dir: "ltr" },
-] as const satisfies readonly Language[];
-
-export type Lang = (typeof LANGUAGES)[number]["code"];
+export { LANGUAGES } from "./i18n-provider";
+export type { Lang, Language } from "./i18n-provider";
 
 const EN = {
   "hero.title": "We build digital products that grow your business",
@@ -668,35 +648,7 @@ const EN = {
 
 export type TranslationKey = keyof typeof EN;
 
-type Dict = Partial<Record<TranslationKey, string>>;
-
-
-const STORAGE_KEY = "wv_lang";
-
-const CODES = new Set<string>(LANGUAGES.map((entry) => entry.code));
-
-function isLang(value: unknown): value is Lang {
-  return typeof value === "string" && CODES.has(value);
-}
-
-function readLang(): Lang {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return isLang(raw) ? raw : "EN";
-  } catch {
-    return "EN";
-  }
-}
-
-function persistLang(lang: Lang): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, lang);
-  } catch {
-    /* storage unavailable */
-  }
-}
-
-const langStore = createExternalStore<Lang>(readLang, "EN");
+export type Dict = Partial<Record<TranslationKey, string>>;
 
 function interpolate(
   template: string,
@@ -713,59 +665,11 @@ export type Translate = (
   vars?: Record<string, string | number>,
 ) => string;
 
-interface I18nValue {
-  lang: Lang;
-  setLang: (lang: Lang) => void;
-  t: Translate;
-}
-
-const I18nContext = createContext<I18nValue | null>(null);
-
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const lang = useSyncExternalStore(
-    langStore.subscribe,
-    langStore.getSnapshot,
-    langStore.getServerSnapshot,
-  );
-
-  useEffect(() => {
-    const entry = LANGUAGES.find((item) => item.code === lang);
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = lang.toLowerCase();
-      document.documentElement.dir = entry?.dir ?? "ltr";
-    }
-  }, [lang]);
-
-  const setLang = useCallback((next: Lang) => {
-    langStore.set(next);
-    persistLang(next);
-  }, []);
-
-  const [chinese, setChinese] = useState<Dict>();
-  useEffect(() => {
-    if (lang !== "ZH" || chinese) return;
-    let cancelled = false;
-    void import("./i18n-zh").then(({ default: dictionary }) => {
-      if (!cancelled) setChinese(dictionary);
-    }).catch(() => {});
-    return () => { cancelled = true; };
-  }, [lang, chinese]);
-
-  const dictionary = lang === "ZH" ? chinese : undefined;
+export function useI18n() {
+  const { lang, setLang, dictionary } = useLanguagePreferences();
   const t = useCallback<Translate>(
     (key, vars) => interpolate(dictionary?.[key] ?? EN[key] ?? key, vars),
     [dictionary],
   );
-
-  const value = useMemo<I18nValue>(() => ({ lang, setLang, t }), [lang, setLang, t]);
-
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
-}
-
-export function useI18n(): I18nValue {
-  const context = useContext(I18nContext);
-  if (!context) {
-    throw new Error("useI18n must be used within I18nProvider");
-  }
-  return context;
+  return useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
 }

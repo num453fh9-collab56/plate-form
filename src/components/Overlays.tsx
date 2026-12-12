@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useUI } from "@/lib/ui";
 import { computeProfileStrength, useAuth } from "@/lib/auth";
 import dynamic from "next/dynamic";
@@ -32,6 +32,11 @@ export default function Overlays() {
     isVideoOpen,
   } = useUI();
   const { user, profile } = useAuth();
+  const [messagesInitialized, setMessagesInitialized] = useState(false);
+
+  useEffect(() => {
+    if (isMessagesOpen) setMessagesInitialized(true);
+  }, [isMessagesOpen]);
 
   useEffect(() => {
     if (!user) return;
@@ -63,7 +68,7 @@ export default function Overlays() {
       {isProfileOpen ? <ProfileBuilder /> : null}
       {isBuyerOnboardOpen ? <BuyerOnboarding /> : null}
       {isAccountOpen ? <AccountSettings /> : null}
-      {isMessagesOpen ? <MessagesModal /> : null}
+      {isMessagesOpen || messagesInitialized ? <MessagesModal /> : null}
       {isVideoOpen ? <VideoLightbox /> : null}
       <div
         className={"toast" + (toastVisible ? " show" : "")}
