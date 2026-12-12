@@ -278,7 +278,7 @@ export function Tiers({ tiers, ctaHref = "/contact" }: { tiers: readonly Tier[];
 
 export function WorkCard({ study }: { study: CaseStudy }) {
   return (
-    <Link prefetch={false} href={`/portfolio/${study.slug}`} className="hx-work-card">
+    <a href={`/portfolio/${study.slug}`} className="hx-work-card">
       <div className="hx-work-media">
         {study.image ? (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -307,7 +307,7 @@ export function WorkCard({ study }: { study: CaseStudy }) {
         ) : null}
         <Chips items={study.tech.slice(0, 4)} />
       </div>
-    </Link>
+    </a>
   );
 }
 
@@ -363,14 +363,14 @@ export function LinkRows({
   return (
     <div className="hx-rows">
       {items.map((item, i) => (
-        <Link prefetch={false} key={item.href + item.title} href={item.href} className="hx-row">
+        <a key={item.href + item.title} href={item.href} className="hx-row">
           <span className="hx-num">{String(i + 1).padStart(2, "0")}</span>
           <h3>{item.title}</h3>
           <p>{item.desc}</p>
           <span className="hx-row-arrow" aria-hidden>
             <ArrowUpRight size={16} />
           </span>
-        </Link>
+        </a>
       ))}
     </div>
   );

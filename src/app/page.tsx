@@ -1,6 +1,5 @@
 import { Suspense, type ComponentProps } from "react";
 import { preload } from "react-dom";
-import Link from "next/link";
 import { SERVICES } from "@/lib/content/services";
 import { SOLUTIONS } from "@/lib/content/solutions";
 import { EXPERTISE, INDUSTRIES } from "@/lib/content/expertise";
@@ -168,7 +167,7 @@ export default function HomePage() {
 
         <div className="hx-grid hx-grid-3">
           {SERVICES.map((service) => (
-            <Link prefetch={false}
+            <a
               key={service.slug}
               href={`/services/${service.slug}`}
               className="hx-card hx-card-link hx-card-hover hx-reveal"
@@ -185,7 +184,7 @@ export default function HomePage() {
                   <ArrowRight size={15} />
                 </span>
               </div>
-            </Link>
+            </a>
           ))}
         </div>
       </HomeSection>
