@@ -231,6 +231,6 @@ export default function ReviewsPage() {
 
 function renderStars(rating: number) {
   return Array.from({ length: 5 }, (_, i) => (
-    <span key={i} style={{ color: i < Math.round(rating) ? "#f59e0b" : "var(--border)", fontSize: "inherit" }}>★</span>
+    <span key={i} style={{ color: i < Math.round(rating) ? "var(--accent)" : "var(--text-secondary)" }}>{i < Math.round(rating) ? "★" : "☆"}</span>
   ));
 }
