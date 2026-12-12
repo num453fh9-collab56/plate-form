@@ -141,7 +141,7 @@ export default function ChatbotWidget() {
             {messages.length === 0 ? (
               <div className="cb-welcome">
                 <Image
-                  src="/gemi-welcome.jpg"
+                  src="/gemi-welcome.webp"
                   alt="Gemi — Hirelyx AI Assistant"
                   width={200}
                   height={140}

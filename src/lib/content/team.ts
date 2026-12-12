@@ -33,7 +33,7 @@ export const TEAM: TeamMember[] = [
     certifications: ["OpenAI Developer", "n8n Expert"],
     experience: "3+ years",
     initials: "SA",
-    photo: "/team-saad.png",
+    photo: "/team-saad.webp",
     github: "https://github.com/saadamjad44",
   },
   {
@@ -45,7 +45,7 @@ export const TEAM: TeamMember[] = [
     certifications: ["Google UX Design", "Meta Frontend Developer"],
     experience: "2+ years",
     initials: "NA",
-    photo: "/team-nauman.jpeg",
+    photo: "/team-nauman.webp",
     github: "https://github.com/num453fh9-collab56",
   },
   {
