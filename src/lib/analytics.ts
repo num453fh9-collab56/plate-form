@@ -2,15 +2,17 @@
 
 import { getSupabase } from "./supabase";
 
-const SESSION_KEY = "wv_visitor_id";
+export const ANALYTICS_CHOICE_KEY = "hirelyx-analytics-consent";
+export const ANALYTICS_CHOICE_EVENT = "hirelyx:analytics-consent";
+export const ANALYTICS_VISITOR_KEY = "wv_visitor_id";
 const HEARTBEAT_MS = 30_000;
 
 function getVisitorId(): string {
   try {
-    let id = localStorage.getItem(SESSION_KEY);
+    let id = localStorage.getItem(ANALYTICS_VISITOR_KEY);
     if (id) return id;
     id = crypto.randomUUID();
-    localStorage.setItem(SESSION_KEY, id);
+    localStorage.setItem(ANALYTICS_VISITOR_KEY, id);
     return id;
   } catch {
     return `anon_${Date.now().toString(36)}`;
@@ -34,74 +36,43 @@ function detectBrowser(): string {
   return "Other";
 }
 
-let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
-
-function sendHeartbeat(visitorId: string, userId: string | null, device: string, country: string) {
-  const supabase = getSupabase();
-  if (!supabase) return;
-  void supabase.from("active_sessions").upsert(
-    {
-      id: visitorId,
-      user_id: userId || null,
-      last_seen: new Date().toISOString(),
-      path: window.location.pathname,
-      device,
-      country,
-    },
-    { onConflict: "id" },
-  );
+function reportTrackingError(error: { code: string } | null) {
+  if (error) console.warn("Analytics write failed", error.code);
 }
 
-function removeSession(visitorId: string) {
-  const supabase = getSupabase();
-  if (!supabase) return;
-  void supabase.from("active_sessions").delete().eq("id", visitorId);
-}
-
-async function detectCountry(): Promise<string> {
-  try {
-    const res = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "force-cache" });
-    return ""; // We'll get country from Vercel headers server-side instead
-  } catch {
-    return "";
-  }
-}
-
-export function startTracking(userId: string | null) {
-  const supabase = getSupabase();
-  if (!supabase || typeof window === "undefined") return;
+export function startTracking(path: string) {
+  const client = getSupabase();
+  if (!client) return;
 
   const visitorId = getVisitorId();
   const device = detectDevice();
   const browser = detectBrowser();
+  const country = TZ_MAP[Intl.DateTimeFormat().resolvedOptions().timeZone] ?? null;
+  const referrer = document.referrer ? new URL(document.referrer).origin : null;
 
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
-  const country = tzToCountry(tz);
-
-  void supabase.from("page_views").insert({
-    visitor_id: visitorId,
-    path: window.location.pathname,
-    referrer: document.referrer || null,
-    device,
-    browser,
-    country: country || null,
-    user_id: userId || null,
-  });
-
-  sendHeartbeat(visitorId, userId, device, country);
-
-  if (heartbeatTimer) clearInterval(heartbeatTimer);
-  heartbeatTimer = setInterval(() => sendHeartbeat(visitorId, userId, device, country), HEARTBEAT_MS);
-
-  const cleanup = () => {
-    if (heartbeatTimer) clearInterval(heartbeatTimer);
-    removeSession(visitorId);
+  const recordView = async () => {
+    const { error } = await client.from("page_views").insert({
+      visitor_id: visitorId, path, referrer, device, browser, country,
+    });
+    reportTrackingError(error);
   };
-  window.addEventListener("beforeunload", cleanup);
 
+  const heartbeat = async () => {
+    if (document.visibilityState !== "visible") return;
+    const { error } = await client.from("active_sessions").upsert(
+      { id: visitorId, last_seen: new Date().toISOString(), path, device, country },
+      { onConflict: "id" },
+    );
+    reportTrackingError(error);
+  };
+
+  void recordView();
+  void heartbeat();
+  const timer = window.setInterval(() => { void heartbeat(); }, HEARTBEAT_MS);
+  document.addEventListener("visibilitychange", heartbeat);
   return () => {
-    window.removeEventListener("beforeunload", cleanup);
-    cleanup();
+    window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", heartbeat);
   };
 }
 
@@ -148,17 +119,6 @@ const TZ_MAP: Record<string, string> = {
   "Asia/Jakarta": "Indonesia",
   "Asia/Kuala_Lumpur": "Malaysia",
 };
-
-function tzToCountry(tz: string): string {
-  if (TZ_MAP[tz]) return TZ_MAP[tz];
-  const region = tz.split("/")[0];
-  if (region === "Asia") return tz.split("/")[1]?.replace(/_/g, " ") ?? "";
-  if (region === "Europe") return tz.split("/")[1]?.replace(/_/g, " ") ?? "";
-  if (region === "America") return "Americas";
-  if (region === "Africa") return "Africa";
-  if (region === "Australia") return "Australia";
-  return "";
-}
 
 /* ── Types ── */
 

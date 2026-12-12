@@ -1,3 +1,4 @@
+import { CookiePreferencesButton } from "@/components/CookieConsent";
 import type { Metadata } from "next";
 import JsonLd from "@/components/site/JsonLd";
 import { DocPage, PageHero } from "@/components/site/ui";
@@ -69,8 +70,12 @@ export default function PrivacyPage() {
         <h2 id="cookies">Cookies and storage</h2>
         <p>
           We use your browser&apos;s storage to keep you signed in and remember preferences like language.
+          If you allow analytics, we use a random browser identifier to count visits to public pages.
+          Analytics records the page path, referring site, browser, device type, and an approximate country inferred from the browser time zone.
           We do not use advertising cookies.
         </p>
+
+        <CookiePreferencesButton />
 
         <h2 id="changes">Changes</h2>
         <p>We may update this policy and will show the date of the latest version on this page.</p>
