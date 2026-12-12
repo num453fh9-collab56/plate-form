@@ -461,6 +461,7 @@ export function SubNav({ items }: { items: readonly { id: string; label: string 
   return (
     <nav className="hx-subnav" aria-label="On this page">
       <div className="hx-wrap">
+        <p className="hx-subnav-hint">Swipe for more sections</p>
         <ul>
           {items.map((item) => (
             <li key={item.id}>
