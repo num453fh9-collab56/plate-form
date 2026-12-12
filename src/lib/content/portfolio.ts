@@ -25,7 +25,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     category: "Python Development",
     summary:
       "Our own client platform: authentication, project tracking, invoicing, real-time messaging and Stripe payments on Next.js and Supabase.",
-    image: "/portfolio/saas-analytics-dashboard.jpg",
+    image: "/portfolio/saas-analytics-dashboard.webp",
+    imageAlt: "Illustration of a team reviewing charts and metrics on an analytics dashboard",
     services: ["python-development"],
     tech: ["Next.js", "React", "TypeScript", "Supabase", "PostgreSQL", "Stripe", "Realtime"],
     challenge: [
@@ -51,7 +52,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Project status, files, messages, invoices and payments now live in one system that we own outright, with no per-seat cost as the client base grows.",
     ],
     screens: [
-      { src: "/portfolio/saas-analytics-dashboard.jpg", alt: "Illustration of an analytics dashboard with charts and summary tiles, representing the Hirelyx client portal" },
+      { src: "/portfolio/saas-analytics-dashboard.webp", alt: "Illustration of a team reviewing charts and metrics on an analytics dashboard" },
     ],
     year: "2026",
   },
@@ -62,7 +63,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     category: "Custom AI Agents",
     summary:
       "A retrieval-grounded support agent handling FAQs, order status and product questions, with escalation to the human team.",
-    image: "/portfolio/ai-support-agent.jpg",
+    image: "/portfolio/ai-support-agent.webp",
+    imageAlt: "Illustration of a team reviewing an AI support workflow diagram on a monitor",
     services: ["ai-agents", "prompt-engineering"],
     tech: ["OpenAI API", "Python", "RAG", "FastAPI", "Vector database"],
     challenge: [
@@ -88,7 +90,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Repetitive queries are now resolved without a queue, and the team's time shifted to the cases that genuinely need a person.",
     ],
     screens: [
-      { src: "/portfolio/ai-support-agent.jpg", alt: "Illustration of a chat interface with an AI assistant responding to a customer question" },
+      { src: "/portfolio/ai-support-agent.webp", alt: "Illustration of a team reviewing an AI support workflow diagram on a monitor" },
     ],
     year: "2026",
   },
@@ -99,7 +101,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     category: "Digital Marketing",
     summary:
       "Strategy and execution across Instagram, LinkedIn and X — content calendar, paid campaigns and analytics tracking.",
-    image: "/portfolio/meta-ads-campaign.jpg",
+    image: "/portfolio/meta-ads-campaign.webp",
+    imageAlt: "Illustration of a marketer reviewing a campaign funnel and ad performance dashboard",
     services: ["digital-marketing"],
     tech: ["Meta Ads", "Content Strategy", "Google Analytics 4", "SEO", "LinkedIn"],
     challenge: [
@@ -125,7 +128,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "The product launched with an existing audience and a reporting setup the founders could audit themselves.",
     ],
     screens: [
-      { src: "/portfolio/meta-ads-campaign.jpg", alt: "Illustration of a social media advertising dashboard showing campaign performance charts" },
+      { src: "/portfolio/meta-ads-campaign.webp", alt: "Illustration of a marketer reviewing a campaign funnel and ad performance dashboard" },
     ],
     year: "2026",
   },
@@ -136,7 +139,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     category: "Digital Marketing",
     summary:
       "An assisted production pipeline for daily short-form video: AI visuals, voiceover synthesis and automated editing steps.",
-    image: "/portfolio/short-form-video-engine.jpg",
+    image: "/portfolio/short-form-video-engine.webp",
+    imageAlt: "Illustration of a monitor displaying a short-form video production workflow and vertical video previews",
     services: ["digital-marketing", "ai-agents"],
     tech: ["AI video", "ElevenLabs", "n8n", "FFmpeg", "Automation"],
     challenge: [
@@ -162,7 +166,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Daily publishing became sustainable for one person, with creative decisions still made by a human.",
     ],
     screens: [
-      { src: "/portfolio/short-form-video-engine.jpg", alt: "Illustration of a video editing timeline with short-form vertical video frames" },
+      { src: "/portfolio/short-form-video-engine.webp", alt: "Illustration of a monitor displaying a short-form video production workflow and vertical video previews" },
     ],
     year: "2026",
   },
@@ -245,7 +249,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     category: "WordPress Development",
     summary:
       "Reserved for a WooCommerce build case study: custom block theme, catalogue performance work and checkout customisation.",
-    image: "/portfolio/ecommerce-storefront.jpg",
+    image: "/portfolio/ecommerce-storefront.webp",
+    imageAlt: "Illustration of an e-commerce analytics dashboard with a sales funnel and performance metrics",
     services: ["wordpress-development", "digital-marketing"],
     tech: ["WordPress", "WooCommerce", "PHP", "theme.json", "Core Web Vitals"],
     challenge: [
@@ -273,7 +278,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     category: "Digital Marketing",
     summary:
       "Reserved for an organic growth case study: technical SEO remediation, content architecture and measured ranking movement.",
-    image: "/portfolio/seo-content-engine.jpg",
+    image: "/portfolio/seo-content-engine.webp",
+    imageAlt: "Illustration of a team reviewing an SEO content workflow and organic traffic charts",
     services: ["digital-marketing", "wordpress-development"],
     tech: ["Google Search Console", "Google Analytics 4", "Schema.org", "Content strategy"],
     challenge: [

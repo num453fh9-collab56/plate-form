@@ -165,6 +165,7 @@ export interface CaseStudy {
   summary: string;
   /** Cover image in /public/portfolio, or null to render a generated cover. */
   image: string | null;
+  imageAlt?: string;
   /** Services delivered — slugs from `services.ts`. */
   services: string[];
   tech: string[];

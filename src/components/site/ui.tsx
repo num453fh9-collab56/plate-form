@@ -284,9 +284,9 @@ export function WorkCard({ study }: { study: CaseStudy }) {
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={study.image}
-            alt={`Illustration representing the ${study.title} project`}
-            width={960}
-            height={600}
+            alt={study.imageAlt ?? ""}
+            width={1200}
+            height={675}
             loading="lazy"
             decoding="async"
           />

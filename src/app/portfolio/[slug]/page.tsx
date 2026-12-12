@@ -140,9 +140,9 @@ export default async function CaseStudyPage({
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={study.image}
-                  alt={`Illustration representing the ${study.title} project`}
-                  width={960}
-                  height={600}
+                  alt={study.imageAlt ?? ""}
+                  width={1200}
+                  height={675}
                   fetchPriority="high"
                   decoding="async"
                 />
@@ -239,7 +239,7 @@ export default async function CaseStudyPage({
               <figure key={screen.src} style={{ margin: 0 }}>
                 <div className="hx-work-media" style={{ borderRadius: "var(--hx-r-lg)", border: "1px solid var(--hx-border)" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={screen.src} alt={screen.alt} width={960} height={600} loading="lazy" decoding="async" />
+                  <img src={screen.src} alt={screen.alt} width={1200} height={675} loading="lazy" decoding="async" />
                 </div>
                 <figcaption className="hx-xs" style={{ marginTop: "0.65rem" }}>
                   {screen.alt}
