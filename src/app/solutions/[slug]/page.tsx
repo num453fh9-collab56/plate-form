@@ -16,6 +16,7 @@ import {
   Section,
   SectionHead,
   Steps,
+  TextLink,
 } from "@/components/site/ui";
 import { breadcrumbSchema, faqSchema, pageMetadata, serviceSchema } from "@/lib/seo";
 
@@ -128,6 +129,26 @@ export default async function SolutionPage({
           </div>
         </div>
       </Section>
+
+      {solution.examples?.length ? (
+        <Section id="examples">
+          <SectionHead
+            title="Examples of custom internal tools"
+            lead="These are example scopes. The workflow, data sources and permissions are agreed with your team before development."
+          />
+          <div className="hx-grid hx-grid-3">
+            {solution.examples.map((example) => (
+              <article className="hx-card hx-card-flat" key={example.title}>
+                <h3 className="hx-h4">{example.title}</h3>
+                <p className="hx-small">{example.desc}</p>
+                <div className="hx-card-foot">
+                  <TextLink href={example.link.href}>{example.link.label}</TextLink>
+                </div>
+              </article>
+            ))}
+          </div>
+        </Section>
+      ) : null}
 
       {/* Approach */}
       <Section id="approach" tone="alt">

@@ -109,6 +109,7 @@ export interface Service {
 }
 
 export interface Solution {
+  examples?: (Pair & { link: { href: string; label: string } })[];
   slug: string;
   name: string;
   title: string;

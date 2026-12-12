@@ -71,16 +71,33 @@ export const SOLUTIONS: Solution[] = [
     slug: "custom-software",
     name: "Custom Software",
     title: "Custom Internal Tools Development",
-    metaTitle: "Custom Internal Tools Development Services",
+    metaTitle: "Custom Internal Tools Development - CRM & Dashboards",
     metaDescription:
-      "Hirelyx builds custom internal tools, including admin dashboards, approval workflows and reporting apps that connect to the systems your team already uses.",
-    tagline: "Dashboards, admin panels and workflow apps built for your team.",
+      "Hirelyx develops custom internal tools for sales, reporting and approvals. Build a CRM workspace or operations dashboard that connects your existing systems.",
+    tagline: "CRM workflows, internal dashboards and approval tools built around how your team works.",
     summary:
       "We develop custom internal tools that replace manual spreadsheet work, connect existing systems and give your team one place to manage daily operations.",
     glyph: "software",
     problem: [
       "When approvals live in email and reporting relies on copied spreadsheet rows, it is easy to lose track of who owns the next step. A custom internal tool gives your team a shared view of each request, its status and what needs to happen next.",
       "Hirelyx develops admin panels for managing records, dashboards that pull metrics from multiple systems, and workflow apps for approvals and handoffs. We start with one workflow your team uses often, then decide which data, permissions and integrations it needs.",
+    ],
+    examples: [
+      {
+        title: "CRM and sales operations tools",
+        desc: "Bring leads and account records from your CRM into one sales workspace. Reps can see the owner, next action and last update for each lead, while managers get a queue for unassigned leads and overdue follow-ups.",
+        link: { href: "/services/python-development", label: "Python and FastAPI for CRM integrations" },
+      },
+      {
+        title: "Internal dashboards and reporting",
+        desc: "Combine orders, support queues and finance data in a dashboard with filters by team and date. Give managers a shared view of backlog and workload, with links back to source records so they can check individual figures.",
+        link: { href: "/expertise/react-nextjs", label: "React and Next.js for internal dashboards" },
+      },
+      {
+        title: "Spreadsheet replacement and approvals",
+        desc: "Move purchase requests out of shared spreadsheets into a searchable queue. Set approval rules by amount, notify the next approver and keep a history of who approved each request and when.",
+        link: { href: "/solutions/business-process-automation", label: "Business process automation for approvals" },
+      },
     ],
     approach: [
       {
