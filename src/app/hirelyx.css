@@ -1714,3 +1714,26 @@
 /* Primary nav labels never wrap — "About Us" would otherwise break in two
    and unbalance the bar. */
 .hx-nav-trigger { white-space: nowrap; }
+
+/* Keep offscreen homepage sections in the document without laying out their
+   descendants during the initial mobile paint. Remember measured sizes on scroll. */
+@media (max-width: 600px) {
+  .hx-home-deferred {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--hx-home-section-size, 1400px);
+  }
+  .hx-home-deferred#services { --hx-home-section-size: 2450px; }
+  .hx-home-deferred#why { --hx-home-section-size: 1450px; }
+  .hx-home-deferred#work { --hx-home-section-size: 1740px; }
+  .hx-home-deferred#capabilities { --hx-home-section-size: 2430px; }
+  .hx-home-deferred#industries { --hx-home-section-size: 3350px; }
+  .hx-home-deferred#process { --hx-home-section-size: 1880px; }
+  .hx-home-deferred#in-motion { --hx-home-section-size: 390px; }
+  .hx-home-deferred#team { --hx-home-section-size: 2710px; }
+  .hx-home-deferred .hx-reveal { opacity: 1; transform: none; }
+
+  /* Use one scrim over the poster on mobile to avoid compositing the grid
+     mask and two large glow layers above the largest element. */
+  .hx-hero-bg::before,
+  .hx-hero-bg::after { content: none; }
+}

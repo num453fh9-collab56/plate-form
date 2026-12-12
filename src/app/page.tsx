@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Suspense, type ComponentProps } from "react";
 import { preload } from "react-dom";
 import Link from "next/link";
 import { SERVICES } from "@/lib/content/services";
@@ -81,6 +81,14 @@ const HERO_POSTER = "/hero/hero-visual.webp";
 const MOBILE_POSTER = "/hero/hero-poster-mobile.webp";
 const MOBILE_POSTER_MEDIA = "(width <= 600px)";
 
+function HomeSection(props: ComponentProps<typeof Section>) {
+  return (
+    <Suspense fallback={null}>
+      <Section {...props} className="hx-home-deferred" />
+    </Suspense>
+  );
+}
+
 export default function HomePage() {
   preload(MOBILE_POSTER, { as: "image", media: MOBILE_POSTER_MEDIA, fetchPriority: "high" });
   preload(HERO_POSTER, { as: "image", media: "(width > 600px)", fetchPriority: "high" });
@@ -91,12 +99,14 @@ export default function HomePage() {
         <div className="hx-hero-bg" aria-hidden>
           <picture>
             <source media={MOBILE_POSTER_MEDIA} srcSet={MOBILE_POSTER} />
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               className="hx-hero-video"
               src={HERO_POSTER}
               alt=""
-              fill
-              unoptimized
+              width={1190}
+              height={657}
+              decoding="async"
               loading="eager"
               fetchPriority="high"
             />
@@ -148,7 +158,7 @@ export default function HomePage() {
       </section>
 
       {/* ── B · EXPERTISE OVERVIEW ───────────────────────────────────────── */}
-      <Section id="services" tone="alt" line>
+      <HomeSection id="services" tone="alt" line>
         <SectionHead
           kicker="What we do"
           title="Six service lines, each deep enough to be worth hiring for"
@@ -178,10 +188,10 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
-      </Section>
+      </HomeSection>
 
       {/* ── C · WHY HIRELYX ──────────────────────────────────────────────── */}
-      <Section id="why">
+      <HomeSection id="why">
         <SectionHead
           kicker="Why Hirelyx"
           title="Advantages you can check, not just read"
@@ -196,10 +206,10 @@ export default function HomePage() {
             </article>
           ))}
         </div>
-      </Section>
+      </HomeSection>
 
       {/* ── D · SELECTED WORK ────────────────────────────────────────────── */}
-      <Section id="work" tone="ink">
+      <HomeSection id="work" tone="ink">
         <SectionHead
           kicker="Selected work"
           title="Projects, with the problem and the approach shown"
@@ -211,10 +221,10 @@ export default function HomePage() {
             <WorkCard key={study.slug} study={study} />
           ))}
         </div>
-      </Section>
+      </HomeSection>
 
       {/* ── E · TECHNICAL CAPABILITIES ───────────────────────────────────── */}
-      <Section id="capabilities" tone="alt">
+      <HomeSection id="capabilities" tone="alt">
         <SectionHead
           kicker="Technical capabilities"
           title="The technologies we use, and why they serve you"
@@ -249,10 +259,10 @@ export default function HomePage() {
         <div className="hx-mt-lg">
           <Stats items={CAPABILITY_STATS} />
         </div>
-      </Section>
+      </HomeSection>
 
       {/* ── F · INDUSTRIES & BUSINESS SOLUTIONS ──────────────────────────── */}
-      <Section id="industries">
+      <HomeSection id="industries">
         <SectionHead
           kicker="Industries & solutions"
           title="Framed around the problem, not the technology"
@@ -286,10 +296,10 @@ export default function HomePage() {
             ))}
           </div>
         </div>
-      </Section>
+      </HomeSection>
 
       {/* ── G · DELIVERY PROCESS ─────────────────────────────────────────── */}
-      <Section id="process" tone="alt">
+      <HomeSection id="process" tone="alt">
         <SectionHead
           kicker="Our delivery process"
           title="Seven stages, and what you receive at each one"
@@ -313,11 +323,11 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
-      </Section>
+      </HomeSection>
 
       {/* ── H · IN MOTION ───────────────────────────────────────────────── */}
       {SHOWREEL_VIDEO ? (
-        <Section id="in-motion" tone="ink">
+        <HomeSection id="in-motion" tone="ink">
           <div className="hx-reel">
             <ScrollVideo src={SHOWREEL_VIDEO} />
             <div className="hx-reel-copy">
@@ -334,11 +344,11 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </Section>
+        </HomeSection>
       ) : null}
 
       {/* ── I · TEAM ─────────────────────────────────────────────────────── */}
-      <Section id="team">
+      <HomeSection id="team">
         <SectionHead
           kicker="Meet our team"
           title="You will be working with these people directly"
@@ -346,10 +356,10 @@ export default function HomePage() {
           aside={<TextLink href="/about">More about Hirelyx</TextLink>}
         />
         <TeamGrid />
-      </Section>
+      </HomeSection>
 
       {/* ── J · CLIENT TRUST ─────────────────────────────────────────────── */}
-      <Section id="trust" tone="alt">
+      <HomeSection id="trust" tone="alt">
         <SectionHead
           kicker="Client trust"
           title="What we can actually evidence"
@@ -400,7 +410,7 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-      </Section>
+      </HomeSection>
 
       {/* ── K · CLOSING CTA ──────────────────────────────────────────────── */}
       <ClosingCta />

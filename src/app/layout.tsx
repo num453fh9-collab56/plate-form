@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Inter, Sora } from "next/font/google";
 import "./globals.css";
 import "./hirelyx.css";
@@ -97,7 +98,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <MessagingProvider>
                   <SiteHeader />
                   <main id="main">{children}</main>
-                  <SiteFooter />
+                  <Suspense fallback={null}>
+                    <SiteFooter />
+                  </Suspense>
                   <Overlays />
                   <ChatLauncher />
                   <ScrollToTop />

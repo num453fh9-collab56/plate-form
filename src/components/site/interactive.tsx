@@ -22,34 +22,45 @@ export function RevealOnScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>(".hx-reveal"));
-    if (nodes.length === 0) return;
+    const mobileHome = pathname === "/" ? window.matchMedia("(max-width: 600px)") : null;
+    let observer: IntersectionObserver | undefined;
+    const observe = () => {
+      observer?.disconnect();
+      if (mobileHome?.matches) return;
+      const nodes = document.querySelectorAll<HTMLElement>(".hx-reveal");
+      if (nodes.length === 0) return;
 
-    const reduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduced =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (reduced || typeof IntersectionObserver === "undefined") {
-      for (const node of nodes) node.dataset.shown = "true";
-      return;
-    }
+      if (reduced || typeof IntersectionObserver === "undefined") {
+        for (const node of nodes) node.dataset.shown = "true";
+        return;
+      }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          (entry.target as HTMLElement).dataset.shown = "true";
-          observer.unobserve(entry.target);
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-    );
+      observer = new IntersectionObserver(
+        (entries, instance) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            (entry.target as HTMLElement).dataset.shown = "true";
+            instance.unobserve(entry.target);
+          }
+        },
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+      );
 
-    for (const node of nodes) {
-      if (node.dataset.shown === "true") continue;
-      observer.observe(node);
-    }
-    return () => observer.disconnect();
+      for (const node of nodes) {
+        if (node.dataset.shown === "true") continue;
+        observer.observe(node);
+      }
+    };
+    observe();
+    mobileHome?.addEventListener("change", observe);
+    return () => {
+      mobileHome?.removeEventListener("change", observe);
+      observer?.disconnect();
+    };
   }, [pathname]);
 
   return null;
